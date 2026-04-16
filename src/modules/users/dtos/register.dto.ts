@@ -9,6 +9,12 @@ import {
   Matches,
 } from 'class-validator';
 
+/**
+ * Data Transfer Object for user registration.
+ * @property fullname - User's full name (2-150 characters)
+ * @property email - User's unique email address (5-150 characters)
+ * @property password - User's password (min 8 chars, must contain uppercase, lowercase, and number/special char)
+ */
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()

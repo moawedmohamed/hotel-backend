@@ -7,6 +7,11 @@ import { userController } from './users.controller';
 import { User } from './users.entity';
 import { UserService } from './users.service';
 
+/**
+ * Users module for handling user authentication and management.
+ * Provides JWT authentication, TypeORM repository for User entity,
+ * and includes the user controller and service.
+ */
 @Module({
   imports: [
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
