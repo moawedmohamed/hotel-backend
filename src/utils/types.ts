@@ -16,6 +16,10 @@ export interface UserType {
 export type AuthReturnType = {
     user: UserType,
     accessToken: string,
-    refreshToken:string
+    refreshToken: string
 
+}
+
+export interface AuthenticatedRequest extends Request {
+    user: { id: number, userType: string };
 }

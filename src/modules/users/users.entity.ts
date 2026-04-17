@@ -35,6 +35,15 @@ export class User {
     userType!: string;
 
     @Column({ nullable: true })
+    pendingEmail!: string|null;
+
+    @Column({ nullable: true })
+    emailChangeToken!: string|null;
+
+    @Column({ type: 'timestamp', nullable: true })
+    emailChangeExpires!: Date|null;
+
+    @Column({ nullable: true })
     refreshToken!: string;
     @Column({ type: 'boolean', default: false })
     isAccountVerified!: boolean;

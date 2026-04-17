@@ -1,37 +1,30 @@
-# المرحلة الأولى: البناء (Build Stage)
+# 1. Stage: Development & Build
 FROM node:20-alpine AS build
-
-# تحديد مجلد العمل داخل الحاوية
 WORKDIR /app
 
-# نسخ ملفات تعريف المكتبات أولاً (للاستفادة من الـ Cache)
+# نسخ ملفات التعريف أولاً لضمان استخدام الـ Cache
 COPY package*.json ./
-
-# تثبيت المكتبات
 RUN npm install
 
-# نسخ باقي كود المشروع
+# نسخ الكود وعمل البناء
 COPY . .
-
-# تحويل كود TypeScript إلى JavaScript
 RUN npm run build
 
-# المرحلة الثانية: التشغيل (Production Stage)
-FROM node:20-alpine
+# تنظيف الـ node_modules لتبقى فقط حزم الـ Production
+# هذا السطر سيوفر عليك عمل install جديد في المرحلة القادمة
+RUN npm prune --production
 
+# 2. Stage: Final Production Image
+FROM node:20-alpine
 WORKDIR /app
 
-# نسخ ملفات التعريف فقط
-COPY package*.json ./
-
-# تثبيت المكتبات الخاصة بالتشغيل فقط (بدون الـ DevDependencies) لتوفير المساحة
-RUN npm install --only=production
-
-# نسخ الكود المترجم (dist) من مرحلة البناء
+# انسخ الحزم الجاهزة (Production فقط) من مرحلة الـ build
+COPY --from=build /app/node_modules ./node_modules
+# انسخ الكود المترجم
 COPY --from=build /app/dist ./dist
+# انسخ package.json للطوارئ (اختياري)
+COPY package.json ./
 
-# فتح المنفذ الذي يعمل عليه التطبيق
 EXPOSE 5000
 
-# أمر تشغيل التطبيق في وضع الـ Production
-CMD ["node", "dist/main"]
+CMD ["node", "dist/main.js"]

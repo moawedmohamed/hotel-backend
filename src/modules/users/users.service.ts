@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -14,6 +15,8 @@ import { AuthReturnType, JWTPayloadType } from 'src/utils/types';
 import { InjectRepository } from '@nestjs/typeorm';
 import Redis from 'ioredis';
 import { LoginDto } from './dtos/login.dto';
+import * as crypto from 'crypto';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class UserService {
@@ -23,7 +26,8 @@ export class UserService {
     private readonly userRepo: Repository<User>,
     private readonly jwtService: JwtService,
     private readonly redis: Redis,
-  ) {}
+    private readonly mailService: MailerService,
+  ) { }
 
   /**
    * Registers a new user in the system.
@@ -151,6 +155,43 @@ export class UserService {
   //     const hashedPassword = await this.hashPassword(password);
 
   // }
+
+
+  public async requestEmailChange(userId: number, newEmail: string, password: string): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('user not found');
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) throw new UnauthorizedException('Invalid password');
+    const token = crypto.randomBytes(32).toString('hex');
+    user.pendingEmail = newEmail;
+    user.emailChangeToken = token;
+    user.emailChangeExpires = new Date(Date.now() + 1000 * 60 * 15); // 15 min
+    await this.userRepo.save(user);
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Confirm email change',
+      text: `Click here: http://localhost:3000/auth/confirm-email-change?token=${token}`,
+    });
+
+  }
+
+  public async confirmEmailChange(token: string): Promise<{ message: string }> {
+    const user = await this.userRepo.findOne({ where: { emailChangeToken: token } });
+    if (!user) throw new NotFoundException('user not found');
+    const oldEmail = user.email;
+    user.email = user.pendingEmail as string;
+    user.pendingEmail = null;
+    user.emailChangeToken = null;
+    user.emailChangeExpires = null;
+    await this.userRepo.save(user);
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Email changed successfully',
+      text: `Your email has been updated from ${oldEmail} to this email.`,
+    });
+
+    return { message: 'Email updated successfully' };
+  }
 
   /**
    * Hashes a password using bcrypt with salt rounds of 10.
