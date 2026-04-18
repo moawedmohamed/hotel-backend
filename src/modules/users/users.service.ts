@@ -1,0 +1,248 @@
+/* eslint-disable prettier/prettier */
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
+import { Repository } from 'typeorm';
+import { RegisterDto } from './dtos/register.dto';
+import { User } from './users.entity';
+import { AuthReturnType, JWTPayloadType } from 'src/utils/types';
+import { InjectRepository } from '@nestjs/typeorm';
+import Redis from 'ioredis';
+import { LoginDto } from './dtos/login.dto';
+import * as crypto from 'crypto';
+import { MailerService } from '@nestjs-modules/mailer';
+
+@Injectable()
+export class UserService {
+  constructor(
+    @InjectRepository(User)
+    @Inject('REDIS_CLIENT')
+    private readonly userRepo: Repository<User>,
+    private readonly jwtService: JwtService,
+    private readonly redis: Redis,
+    private readonly mailService: MailerService,
+  ) { }
+
+  /**
+   * Registers a new user in the system.
+   * @param body - The registration data containing fullname, email, and password.
+   * @returns AuthReturnType - User object along with access and refresh tokens.
+   * @throws BadRequestException - If a user with the given email already exists.
+   */
+  public async register(body: RegisterDto): Promise<AuthReturnType> {
+    const { fullname, email, password } = body;
+
+    const existingUser = await this.userRepo.findOne({ where: { email } });
+    if (existingUser) throw new BadRequestException('user is already exist');
+
+    const hashedPassword = await this.hashPassword(password);
+    let newUser = this.userRepo.create({
+      username: fullname,
+      email,
+      password: hashedPassword,
+    });
+
+    newUser = await this.userRepo.save(newUser);
+    const payload: JWTPayloadType = {
+      id: newUser.id,
+      userType: newUser.userType,
+    };
+    const accessToken = await this.generateJWT(payload);
+    const refreshToken = await this.generateRefreshToken(payload);
+    await this.storeRefreshToken(newUser.id, refreshToken);
+    return { user: newUser, accessToken, refreshToken };
+  }
+
+  /**
+   * Authenticates a user with email and password.
+   * @param loginDto - Object containing email and password.
+   * @returns AuthReturnType - User object along with access and refresh tokens.
+   * @throws BadRequestException - If user is not found.
+   * @throws UnauthorizedException - If password is invalid.
+   */
+  public async login(loginDto: LoginDto): Promise<AuthReturnType> {
+    const { email, password } = loginDto;
+    const user = await this.userRepo.findOne({ where: { email } });
+    if (!user) {
+      throw new BadRequestException('user not found');
+    }
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      throw new UnauthorizedException('invalid email or pasword ');
+    }
+    const payload: JWTPayloadType = {
+      id: user.id,
+      userType: user.userType,
+    };
+    const accessToken = await this.generateJWT(payload);
+    const refreshToken = await this.generateRefreshToken(payload);
+    await this.storeRefreshToken(user.id, refreshToken);
+    return { user, accessToken, refreshToken };
+  }
+
+  /**
+   * Retrieves the profile of a user by their ID.
+   * @param userId - The ID of the user to retrieve.
+   * @returns User - The user object.
+   * @throws BadRequestException - If user is not found.
+   */
+  public async getProfile(userId: number): Promise<User> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new BadRequestException('user not found');
+    }
+    return user;
+  }
+
+  /**
+   * Logs out a user by removing their refresh token from Redis.
+   * @param userId - The ID of the user to log out.
+   */
+  public async logout(userId: number): Promise<void> {
+    const keys = await this.redis.keys(`refresh_token:${userId}*`);
+
+    if (keys.length > 0) {
+      await this.redis.del(keys);
+    }
+  }
+
+  /**
+   * Refreshes the access token using a valid refresh token.
+   * @param userId - The ID of the user requesting a new token.
+   * @param refreshToken - The refresh token to validate.
+   * @returns Object containing the new access token.
+   * @throws UnauthorizedException - If session or refresh token is invalid.
+   */
+  public async refreshToken(userId: number, refreshToken: string) {
+    const storedToken = await this.redis.get(`refresh_token:${userId}`);
+    if (!storedToken) {
+      throw new UnauthorizedException('No session found');
+    }
+    if (storedToken !== refreshToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new BadRequestException('user not found');
+    }
+    const payload: JWTPayloadType = {
+      id: user.id,
+      userType: user.userType,
+    };
+    const newAccessToken = await this.generateJWT(payload);
+    return {
+      accessToken: newAccessToken,
+    };
+  }
+
+  /**
+   * Verifies a user's email by updating their account status.
+   * @param userId - The ID of the user to verify.
+   */
+  public async verifyEmail(userId: number): Promise<void> {
+    await this.userRepo.update(userId, { isAccountVerified: true });
+  }
+
+  // public async updateProfile(userId: number, body: RegisterDto): Promise<User> {
+  //     const { fullname, email, password } = body;
+  //     const hashedPassword = await this.hashPassword(password);
+
+  // }
+
+
+  public async requestEmailChange(userId: number, newEmail: string, password: string): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('user not found');
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) throw new UnauthorizedException('Invalid password');
+    const token = crypto.randomBytes(32).toString('hex');
+    user.pendingEmail = newEmail;
+    user.emailChangeToken = token;
+    user.emailChangeExpires = new Date(Date.now() + 1000 * 60 * 15); // 15 min
+    await this.userRepo.save(user);
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Confirm email change',
+      text: `Click here: http://localhost:3000/auth/confirm-email-change?token=${token}`,
+    });
+
+  }
+
+  public async confirmEmailChange(token: string): Promise<{ message: string }> {
+    const user = await this.userRepo.findOne({ where: { emailChangeToken: token } });
+    if (!user) throw new NotFoundException('user not found');
+    const oldEmail = user.email;
+    user.email = user.pendingEmail as string;
+    user.pendingEmail = null;
+    user.emailChangeToken = null;
+    user.emailChangeExpires = null;
+    await this.userRepo.save(user);
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Email changed successfully',
+      text: `Your email has been updated from ${oldEmail} to this email.`,
+    });
+
+    return { message: 'Email updated successfully' };
+  }
+
+  /**
+   * Hashes a password using bcrypt with salt rounds of 10.
+   * @param password - The plain text password to hash.
+   * @returns Promise<string> - The hashed password.
+   */
+  public async hashPassword(password: string): Promise<string> {
+    const salt = await bcrypt.genSalt(10);
+    return bcrypt.hash(password, salt);
+  }
+
+  /**
+   * Generates a JWT access token for a user.
+   * @param user - The JWT payload containing user ID and userType.
+   * @returns Promise<string> - The generated JWT access token.
+   */
+  public async generateJWT(user: JWTPayloadType): Promise<string> {
+    return this.jwtService.signAsync({
+      sub: user.id,
+      userType: user.userType,
+    });
+  }
+  /**
+   * Generates a JWT refresh token for a user.
+   * @param user - The JWT payload containing user ID and userType.
+   * @returns Promise<string> - The generated refresh token (expires in 7 days).
+   */
+  public generateRefreshToken(user: JWTPayloadType): Promise<string> {
+    return this.jwtService.signAsync(
+      {
+        sub: user.id,
+        userType: user.userType,
+      },
+      {
+        secret: process.env.JWT_REFRESH_SECRET,
+        expiresIn: '7d',
+      },
+    );
+  }
+
+  /**
+   * Stores a refresh token in Redis with a 7-day expiration.
+   * @param userId - The ID of the user to associate with the token.
+   * @param token - The refresh token to store.
+   */
+  public async storeRefreshToken(userId: number, token: string) {
+    await this.redis.set(
+      `refresh_token:${userId}`,
+      token,
+      'EX',
+      60 * 60 * 24 * 7, //
+    );
+  }
+}
