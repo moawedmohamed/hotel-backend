@@ -35,14 +35,26 @@ export class User {
     userType!: string;
 
     @Column({ nullable: true })
-    pendingEmail!: string|null;
+    pendingEmail!: string | null;
 
     @Column({ nullable: true })
-    emailChangeToken!: string|null;
+    emailChangeToken!: string | null;
 
     @Column({ type: 'timestamp', nullable: true })
-    emailChangeExpires!: Date|null;
+    emailChangeExpires!: Date | null;
 
+    @Column({ nullable: true })
+    emailVerificationToken!: string | null;
+
+
+    @Column({ nullable: true })
+    passwordResetToken!: string | null;
+
+    @Column({ type: 'timestamp', nullable: true })
+    passwordResetExpires!: Date | null;
+
+    @Column({ type: 'timestamp', nullable: true })
+    emailVerificationExpires!: Date | null;
     @Column({ nullable: true })
     refreshToken!: string;
     @Column({ type: 'boolean', default: false })
