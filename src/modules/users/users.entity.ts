@@ -34,20 +34,20 @@ export class User {
     @Column({ type: 'enum', enum: UserEnum, default: UserEnum.USER })
     userType!: string;
 
-    @Column({ nullable: true })
+    @Column({ type: 'varchar', nullable: true })
     pendingEmail!: string | null;
 
-    @Column({ nullable: true })
+    @Column({ type: 'varchar', nullable: true })
     emailChangeToken!: string | null;
 
     @Column({ type: 'timestamp', nullable: true })
     emailChangeExpires!: Date | null;
 
-    @Column({ nullable: true })
+    @Column({ type: 'varchar', nullable: true })
     emailVerificationToken!: string | null;
 
 
-    @Column({ nullable: true })
+    @Column({ type: 'varchar', nullable: true })
     passwordResetToken!: string | null;
 
     @Column({ type: 'timestamp', nullable: true })
@@ -66,7 +66,7 @@ export class User {
 
     @Column({
         type: 'timestamp',
-        default: CURRENT_TIMESTAMP as string,
+        default: () => CURRENT_TIMESTAMP as string,
         onUpdate: CURRENT_TIMESTAMP as string,
     })
     updatedAt!: Date;

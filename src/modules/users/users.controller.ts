@@ -9,12 +9,17 @@ import { User } from "./users.entity";
 import { AuthGuard } from "./guard/auth.guard";
 import { CurrentUserDecorator } from "./decorators/users.decorator";
 import { Throttle } from '@nestjs/throttler';
-@Controller('auth')
-export class userController {
+@Controller('api/users')
+export class UserController {
 
     constructor(
         private readonly userService: UserService
     ) {
+    }
+
+    @Get()
+    getHello() {
+        return 'OK';
     }
     @Post('/register')
     public async register(@Body() body: RegisterDto): Promise<AuthReturnType> {

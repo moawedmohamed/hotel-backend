@@ -22,10 +22,10 @@ import { MailerService } from '@nestjs-modules/mailer';
 export class UserService {
   constructor(
     @InjectRepository(User)
-    @Inject('REDIS_CLIENT')
     private readonly userRepo: Repository<User>,
-    private readonly jwtService: JwtService,
+    @Inject('REDIS_CLIENT')
     private readonly redis: Redis,
+    private readonly jwtService: JwtService,
     private readonly mailService: MailerService,
   ) { }
 

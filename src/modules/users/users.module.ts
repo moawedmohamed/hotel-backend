@@ -3,9 +3,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { userController } from './users.controller';
+import { UserController } from './users.controller';
 import { User } from './users.entity';
 import { UserService } from './users.service';
+import { RedisModule } from 'src/redis/redis.module';
+import { MailModule } from 'src/mail/mail.module';
 
 /**
  * Users module for handling user authentication and management.
@@ -14,6 +16,8 @@ import { UserService } from './users.service';
  */
 @Module({
   imports: [
+    RedisModule,
+    MailModule,
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     TypeOrmModule.forFeature([User]),
     JwtModule.registerAsync({
@@ -24,7 +28,7 @@ import { UserService } from './users.service';
       }),
     }),
   ],
-  controllers: [userController],
+  controllers: [UserController],
   providers: [UserService],
 })
-export class UsersModule {}
+export class UsersModule { }

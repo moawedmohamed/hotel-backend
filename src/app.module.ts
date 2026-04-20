@@ -2,10 +2,25 @@
 import { Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-
+import { ConfigModule } from '@nestjs/config'
+import { UsersModule } from './modules/users/users.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres', // أو mysql حسب مشروعك
+      host: 'postgres',
+      port: 5432,
+      username: 'postgres',
+      password: 'moawed2005',
+      database: 'real_hotel_db',
+      autoLoadEntities: true,
+      synchronize: true,
+    }),
+    UsersModule,
+    MailModule,
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     ThrottlerModule.forRoot({
       throttlers: [
@@ -15,12 +30,16 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
         },
       ],
     }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
   ],
   controllers: [],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard as Type<unknown>,
+
     },
   ],
 })
