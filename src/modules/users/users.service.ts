@@ -57,7 +57,7 @@ export class UserService {
     await this.mailService.sendMail({
       to: newUser.email,
       subject: 'Verify your account',
-      text: `Click here: http://localhost:3000/auth/verify-email?token=${token}`,
+      text: `Click here: http://localhost:5173/auth/verify-email?token=${token}`,
     });
 
     const payload: JWTPayloadType = {
@@ -196,7 +196,7 @@ export class UserService {
     await this.mailService.sendMail({
       to: user.email,
       subject: 'Verify your account',
-      text: `Click here: http://localhost:3000/auth/verify-email?token=${token}`,
+      text: `Click here: http://localhost:5173/auth/verify-email?token=${token}`,
     });
   }
   // public async updateProfile(userId: number, body: RegisterDto): Promise<User> {

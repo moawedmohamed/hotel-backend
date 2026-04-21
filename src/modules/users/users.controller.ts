@@ -57,10 +57,14 @@ export class UserController {
         return this.userService.confirmEmailChange(token);
     }
 
-    @Get('verify-email')
-    verify(@Query('token') token: string) {
-        return this.userService.verifyEmail(token);
-    }
+  @Get('verify-email')
+async verifyEmail(@Query('token') token: string) {
+  await this.userService.verifyEmail(token);
+
+  return {
+    message: 'Email verified successfully',
+  };
+}
     @Post('forget-password')
     public async forgetPassword(@Body('email') email: string) {
         await this.userService.requestPasswordReset(email);
