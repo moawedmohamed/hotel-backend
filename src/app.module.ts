@@ -5,6 +5,10 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config'
 import { UsersModule } from './modules/users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Module } from '@nestjs/common';
+import { GuestModule } from './modules/guest/guest.module';
+import { UsersModule } from './modules/users/users.module';
+import { RedisModule } from './redis/redis.module';
 import { MailModule } from './mail/mail.module';
 
 @Module({
@@ -33,6 +37,10 @@ import { MailModule } from './mail/mail.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+     UsersModule,
+    GuestModule,
+    RedisModule,
+    MailModule,
   ],
   controllers: [],
   providers: [
