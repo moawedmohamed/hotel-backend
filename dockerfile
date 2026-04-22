@@ -1,30 +1,23 @@
-# 1. Stage: Development & Build
-FROM node:20-alpine AS build
+FROM node:20-alpine AS base
 WORKDIR /app
+RUN npm install -g pnpm
+COPY package.json pnpm-lock.yaml* ./
 
-# نسخ ملفات التعريف أولاً لضمان استخدام الـ Cache
-COPY package*.json ./
-RUN npm install
+##* Dev stage 
 
-# نسخ الكود وعمل البناء
-COPY . .
-RUN npm run build
+FROM  base AS development
 
-# تنظيف الـ node_modules لتبقى فقط حزم الـ Production
-# هذا السطر سيوفر عليك عمل install جديد في المرحلة القادمة
-RUN npm prune --production
+RUN pnpm install --frozen-lockfile
+COPY . . 
+CMD ["npm", "run", "start:dev"]
 
-# 2. Stage: Final Production Image
-FROM node:20-alpine
-WORKDIR /app
+# * build stage 
 
-# انسخ الحزم الجاهزة (Production فقط) من مرحلة الـ build
-COPY --from=build /app/node_modules ./node_modules
-# انسخ الكود المترجم
+FROM development AS build
+RUN pnpm install --frozen-lockfile
+
+#  * production stage 
+FROM base AS production
+RUN npm install --omit=dev
 COPY --from=build /app/dist ./dist
-# انسخ package.json للطوارئ (اختياري)
-COPY package.json ./
-
-EXPOSE 5000
-
 CMD ["node", "dist/main.js"]

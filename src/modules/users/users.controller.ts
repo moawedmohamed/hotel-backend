@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Body, Get, Injectable, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { UserService } from "./users.service";
 import { LoginDto } from "./dtos/login.dto";
 import { AuthReturnType } from "src/utils/types";
@@ -8,13 +8,18 @@ import { UserId } from "./decorators/userId.decorator";
 import { User } from "./users.entity";
 import { AuthGuard } from "./guard/auth.guard";
 import { CurrentUserDecorator } from "./decorators/users.decorator";
-
-@Injectable()
-export class userController {
+import { Throttle } from '@nestjs/throttler';
+@Controller('api/users')
+export class UserController {
 
     constructor(
         private readonly userService: UserService
     ) {
+    }
+
+    @Get()
+    getHello() {
+        return 'OK';
     }
     @Post('/register')
     public async register(@Body() body: RegisterDto): Promise<AuthReturnType> {
@@ -52,5 +57,52 @@ export class userController {
         return this.userService.confirmEmailChange(token);
     }
 
+  @Get('verify-email')
+async verifyEmail(@Query('token') token: string) {
+  await this.userService.verifyEmail(token);
 
+  return {
+    message: 'Email verified successfully',
+  };
+}
+    @Post('forget-password')
+    public async forgetPassword(@Body('email') email: string) {
+        await this.userService.requestPasswordReset(email);
+
+        return {
+            message: 'If this email exists, a password reset email has been sent.'
+        };
+    }
+    @Post('reset-password')
+    async resetPassword(
+        @Query('token') token: string,
+        @Body('newPassword') newPassword: string
+    ) {
+        await this.userService.resetPassword(token, newPassword);
+
+        return {
+            message: 'Password reset successfully.',
+        };
+    }
+    @UseGuards(AuthGuard)
+    @Post('change-password')
+    public change(
+        @CurrentUserDecorator() user: User,
+        @Body() body: { oldPassword: string; newPassword: string }
+    ) {
+        return this.userService.changePassword(
+            user.id,
+            body.oldPassword,
+            body.newPassword
+        );
+    }
+    @Throttle({ default: { limit: 3, ttl: 60 } })
+    @Post('resend-verification')
+    public async resend(@Body('email') email: string) {
+        await this.userService.resendVerification(email);
+
+        return {
+            message: 'If this email exists, a verification email has been sent.'
+        };
+    }
 }

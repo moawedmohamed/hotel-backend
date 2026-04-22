@@ -22,10 +22,10 @@ import { MailerService } from '@nestjs-modules/mailer';
 export class UserService {
   constructor(
     @InjectRepository(User)
-    @Inject('REDIS_CLIENT')
     private readonly userRepo: Repository<User>,
-    private readonly jwtService: JwtService,
+    @Inject('REDIS_CLIENT')
     private readonly redis: Redis,
+    private readonly jwtService: JwtService,
     private readonly mailService: MailerService,
   ) { }
 
@@ -49,6 +49,17 @@ export class UserService {
     });
 
     newUser = await this.userRepo.save(newUser);
+
+    const token = crypto.randomBytes(32).toString('hex');
+
+    newUser.emailVerificationToken = token;
+    newUser.emailVerificationExpires = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
+    await this.mailService.sendMail({
+      to: newUser.email,
+      subject: 'Verify your account',
+      text: `Click here: http://localhost:5173/auth/verify-email?token=${token}`,
+    });
+
     const payload: JWTPayloadType = {
       id: newUser.id,
       userType: newUser.userType,
@@ -72,9 +83,12 @@ export class UserService {
     if (!user) {
       throw new BadRequestException('user not found');
     }
+    if (!user.isAccountVerified) {
+      throw new UnauthorizedException('Please verify your email first');
+    }
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      throw new UnauthorizedException('invalid email or pasword ');
+      throw new UnauthorizedException('invalid email or password ');
     }
     const payload: JWTPayloadType = {
       id: user.id,
@@ -146,10 +160,45 @@ export class UserService {
    * Verifies a user's email by updating their account status.
    * @param userId - The ID of the user to verify.
    */
-  public async verifyEmail(userId: number): Promise<void> {
-    await this.userRepo.update(userId, { isAccountVerified: true });
+  public async verifyEmail(token: string): Promise<void> {
+    const user = await this.userRepo.findOne({
+      where: { emailVerificationToken: token },
+    });
+
+    if (!user) {
+      throw new BadRequestException('Invalid token');
+    }
+
+    if (!user.emailVerificationExpires || user.emailVerificationExpires < new Date()) {
+      throw new BadRequestException('Token expired');
+    }
+
+    user.isAccountVerified = true;
+    user.emailVerificationToken = null;
+    user.emailVerificationExpires = null;
+
+    await this.userRepo.save(user);
   }
 
+  public async resendVerification(email: string): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { email } });
+    if (!user) {
+      throw new BadRequestException('user not found');
+    }
+    if (user.isAccountVerified) {
+      throw new BadRequestException('Account already verified');
+    }
+    const token = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = token;
+    user.emailVerificationExpires = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
+    await this.userRepo.save(user);
+
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Verify your account',
+      text: `Click here: http://localhost:5173/auth/verify-email?token=${token}`,
+    });
+  }
   // public async updateProfile(userId: number, body: RegisterDto): Promise<User> {
   //     const { fullname, email, password } = body;
   //     const hashedPassword = await this.hashPassword(password);
@@ -191,6 +240,57 @@ export class UserService {
     });
 
     return { message: 'Email updated successfully' };
+  }
+
+
+
+  public async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('user not found');
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) throw new UnauthorizedException('Invalid password');
+    const hashedPassword = await this.hashPassword(newPassword);
+    user.password = hashedPassword;
+    await this.userRepo.save(user);
+    await this.redis.del(`refresh_token:${user.id}`);
+
+  }
+
+  public async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { email } })
+    if (!user) throw new NotFoundException('user not found');
+    const token = crypto.randomBytes(32).toString('hex');
+    user.passwordResetToken = token;
+    user.passwordResetExpires = new Date(Date.now() + 1000 * 60 * 15); // 15 min
+    await this.userRepo.save(user);
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: 'Reset your password',
+      text: `Click here to reset your password: http://localhost:3000/auth/reset-password?token=${token}`,
+    });
+
+  }
+
+  public async resetPassword(token: string, newPassword: string): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { passwordResetToken: token } })
+    if (!user) throw new NotFoundException('user not found');
+    if (user.passwordResetToken !== token ) throw new UnauthorizedException('Invalid token');
+
+    if (!user.passwordResetExpires || user.passwordResetExpires < new Date()) {
+      throw new BadRequestException('Token expired');
+    }
+
+    const hashPassword = await this.hashPassword(newPassword);
+    user.password = hashPassword;
+    user.passwordResetToken = null;
+    user.passwordResetExpires = null;
+
+    await this.userRepo.save(user);
+    await this.redis.del(`refresh_token:${user.id}`);
   }
 
   /**

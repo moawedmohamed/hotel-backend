@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16
@@ -38,11 +36,15 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${DB_PASSWORD}
 
   nestjs:
-    build: .
+    build:
+      context: .
+      target: development
     container_name: nestjs-app
     restart: always
     ports:
-      - '${PORT}:${PORT}'
+      - '5000:5000'
+    env_file:
+      - .env
     depends_on:
       postgres:
         condition: service_healthy

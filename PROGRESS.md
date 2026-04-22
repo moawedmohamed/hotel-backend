@@ -12,12 +12,24 @@ This document outlines the progress made on the hotel backend project using Nest
 - AuthGuard for protecting routes
 - Role-based authorization with custom guards
 
-### 2. Mail Integration
+### 2. Email Verification
+
+- Token-based email verification (1-hour expiry)
+- Resend verification email endpoint
+- Email verification tokens stored in database
+
+### 3. Password Management
+
+- Forgot password with token-based reset (15-min expiry)
+- Change password for authenticated users
+- Automatic session invalidation on password change
+
+### 4. Mail Integration
 
 - Email service using `@nestjs-modules/mailer` and `nodemailer`
 - Configured for sending transactional emails
 
-### 3. User Management
+### 5. User Management
 
 - User entity, service, and controller
 - Custom decorators:
@@ -27,6 +39,12 @@ This document outlines the progress made on the hotel backend project using Nest
 - Guards:
   - `AuthGuard` - JWT authentication
   - `AuthRoleGuard` - Role-based access control
+
+### 6. Rate Limiting
+
+- Integrated `@nestjs/throttler` module
+- Global throttling guard (10 requests per 60 seconds)
+- Custom rate limit for resend endpoint (3 requests per 60 seconds)
 
 ### 4. Docker Configuration
 
