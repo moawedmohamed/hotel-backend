@@ -35,27 +35,35 @@ export class User {
     userType!: string;
 
     @Column({ type: 'varchar', nullable: true })
+    @Exclude()
     pendingEmail!: string | null;
 
     @Column({ type: 'varchar', nullable: true })
+    @Exclude()
     emailChangeToken!: string | null;
 
     @Column({ type: 'timestamp', nullable: true })
+    @Exclude()
     emailChangeExpires!: Date | null;
 
     @Column({ type: 'varchar', nullable: true })
+    @Exclude()
     emailVerificationToken!: string | null;
 
 
     @Column({ type: 'varchar', nullable: true })
+    @Exclude()
     passwordResetToken!: string | null;
 
     @Column({ type: 'timestamp', nullable: true })
+    @Exclude()
     passwordResetExpires!: Date | null;
 
     @Column({ type: 'timestamp', nullable: true })
+    @Exclude()
     emailVerificationExpires!: Date | null;
     @Column({ nullable: true })
+    @Exclude()
     refreshToken!: string;
     @Column({ type: 'boolean', default: false })
     isAccountVerified!: boolean;

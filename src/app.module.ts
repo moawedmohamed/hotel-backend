@@ -5,27 +5,24 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config'
 import { UsersModule } from './modules/users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Module } from '@nestjs/common';
 import { GuestModule } from './modules/guest/guest.module';
-import { UsersModule } from './modules/users/users.module';
 import { RedisModule } from './redis/redis.module';
 import { MailModule } from './mail/mail.module';
+import { HotelModule } from './modules/hotel/hotel.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
-      type: 'postgres', // أو mysql حسب مشروعك
-      host: 'postgres',
-      port: 5432,
-      username: 'postgres',
-      password: 'moawed2005',
-      database: 'real_hotel_db',
+      type: 'postgres',
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT ?? 5432),
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
       autoLoadEntities: true,
       synchronize: true,
     }),
-    UsersModule,
-    MailModule,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -37,10 +34,12 @@ import { MailModule } from './mail/mail.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-     UsersModule,
+    UsersModule,
     GuestModule,
     RedisModule,
     MailModule,
+    HotelModule,
+    RoomsModule,
   ],
   controllers: [],
   providers: [

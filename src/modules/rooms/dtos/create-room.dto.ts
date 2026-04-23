@@ -3,16 +3,14 @@ import {
   IsNumber,
   IsString,
   IsNotEmpty,
-  IsBoolean,
   IsArray,
   IsOptional,
   Min,
+  IsEnum,
 } from 'class-validator';
+import { RoomType } from 'src/utils/enums';
 
 export class CreateRoomDto {
-  @IsNumber()
-  id!: number;
-
   @IsString()
   @IsNotEmpty()
   title!: string;
@@ -24,7 +22,12 @@ export class CreateRoomDto {
   @IsNumber()
   @IsNotEmpty()
   @Min(0)
-  price!: number;
+  price!: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @Min(1)
+  roomNumber!: number;
 
   @IsNumber()
   @IsNotEmpty()
@@ -39,9 +42,7 @@ export class CreateRoomDto {
   @IsNotEmpty()
   hotelId!: number;
 
-  @IsBoolean()
-  isAvailable!: boolean;
 
-  @IsOptional()
-  createdAt?: Date;
+  @IsEnum(RoomType)
+  type!: RoomType;
 }
