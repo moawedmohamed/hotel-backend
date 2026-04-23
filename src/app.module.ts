@@ -14,12 +14,12 @@ import { MailModule } from './mail/mail.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
-      type: 'postgres', // أو mysql حسب مشروعك
-      host: 'postgres',
-      port: 5432,
-      username: 'postgres',
-      password: 'moawed2005',
-      database: 'real_hotel_db',
+      type: 'postgres',
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT ?? 5432),
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
       autoLoadEntities: true,
       synchronize: true,
     }),

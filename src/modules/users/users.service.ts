@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -20,6 +21,8 @@ import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class UserService {
+  private readonly logger = new Logger(UserService.name);
+
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
@@ -41,19 +44,22 @@ export class UserService {
     const existingUser = await this.userRepo.findOne({ where: { email } });
     if (existingUser) throw new BadRequestException('user is already exist');
 
+    const token = crypto.randomBytes(32).toString('hex');
     const hashedPassword = await this.hashPassword(password);
     let newUser = this.userRepo.create({
       username: fullname,
       email,
       password: hashedPassword,
+      emailVerificationToken: token,
+      emailVerificationExpires: new Date(Date.now() + 1000 * 60 * 60)// 1 hour
     });
-
     newUser = await this.userRepo.save(newUser);
 
-    const token = crypto.randomBytes(32).toString('hex');
+    const persistedUser = await this.userRepo.findOne({ where: { id: newUser.id } });
+    this.logger.debug(
+      `verify-email token persisted=${persistedUser?.emailVerificationToken === token} userId=${newUser.id} dbHost=${process.env.DB_HOST} dbName=${process.env.DB_NAME} tokenPrefix=${token.slice(0, 8)}`,
+    );
 
-    newUser.emailVerificationToken = token;
-    newUser.emailVerificationExpires = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
     await this.mailService.sendMail({
       to: newUser.email,
       subject: 'Verify your account',
@@ -160,26 +166,54 @@ export class UserService {
    * Verifies a user's email by updating their account status.
    * @param userId - The ID of the user to verify.
    */
-  public async verifyEmail(token: string): Promise<void> {
-    const user = await this.userRepo.findOne({
-      where: { emailVerificationToken: token },
-    });
+  public async verifyEmail(token: string): Promise<{ message: string }> {
+    const cleanToken = token?.trim();
 
-    if (!user) {
-      throw new BadRequestException('Invalid token');
+    console.log('📩 Incoming token:', `"${cleanToken}"`);
+
+    if (!cleanToken) {
+      console.log('❌ No token provided');
+      throw new BadRequestException('Token is required');
     }
 
-    if (!user.emailVerificationExpires || user.emailVerificationExpires < new Date()) {
+    const user = await this.userRepo
+      .createQueryBuilder('user')
+      .where('user.emailVerificationToken = :token', { token: cleanToken })
+      .getOne();
+
+    console.log('👤 Found user:', user);
+
+    if (!user) {
+      console.log('❌ No user found with this token');
+      throw new BadRequestException('Invalid or already used token');
+    }
+
+    console.log('⏳ Token expires at:', user.emailVerificationExpires);
+    console.log('🕒 Current time:', new Date());
+
+    if (!user.emailVerificationExpires) {
+      console.log('❌ Token has no expiration (probably already used)');
+      throw new BadRequestException('Token already used or invalid');
+    }
+
+    if (user.emailVerificationExpires < new Date()) {
+      console.log('❌ Token expired');
       throw new BadRequestException('Token expired');
     }
 
+    // ✅ Success case
     user.isAccountVerified = true;
     user.emailVerificationToken = null;
     user.emailVerificationExpires = null;
 
     await this.userRepo.save(user);
-  }
 
+    console.log('✅ Email verified successfully for user:', user.email);
+
+    return {
+      message: 'Email verified successfully',
+    };
+  }
   public async resendVerification(email: string): Promise<void> {
     const user = await this.userRepo.findOne({ where: { email } });
     if (!user) {
@@ -278,7 +312,7 @@ export class UserService {
   public async resetPassword(token: string, newPassword: string): Promise<void> {
     const user = await this.userRepo.findOne({ where: { passwordResetToken: token } })
     if (!user) throw new NotFoundException('user not found');
-    if (user.passwordResetToken !== token ) throw new UnauthorizedException('Invalid token');
+    if (user.passwordResetToken !== token) throw new UnauthorizedException('Invalid token');
 
     if (!user.passwordResetExpires || user.passwordResetExpires < new Date()) {
       throw new BadRequestException('Token expired');
