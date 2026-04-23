@@ -1,13 +1,16 @@
 /* eslint-disable prettier/prettier */
+import { RoomType } from 'src/utils/enums';
 import {
     Entity,
     PrimaryGeneratedColumn,
     Column,
     CreateDateColumn,
     UpdateDateColumn,
+    Index,
 } from 'typeorm';
 
 @Entity('rooms')
+@Index(['hotelId', 'roomNumber'], { unique: true })
 export class Room {
     @PrimaryGeneratedColumn()
     id!: number;
@@ -18,11 +21,14 @@ export class Room {
     @Column({ type: 'text', nullable: true })
     description?: string;
 
-    @Column('decimal')
-    price!: number;
+    @Column({ type: 'decimal', precision: 10, scale: 2 })
+    price!: string;
 
     @Column()
     capacity!: number;
+
+    @Column({ unique: true })
+    roomNumber!: number;
 
     @Column({ default: true })
     isAvailable!: boolean;
@@ -30,10 +36,8 @@ export class Room {
     @Column('json', { nullable: true })
     images!: string[];
 
-    @Column({ nullable: true })
-    city!: string;
-    @Column()
-    type!: 'single' | 'double' | 'suite';
+    @Column({ type: 'enum', enum: RoomType })
+    type!: RoomType;
     // @ManyToOne(() => Hotel, (hotel) => hotel.rooms, {
     //     onDelete: 'CASCADE',
     // })
