@@ -5,11 +5,11 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config'
 import { UsersModule } from './modules/users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Module } from '@nestjs/common';
 import { GuestModule } from './modules/guest/guest.module';
-import { UsersModule } from './modules/users/users.module';
 import { RedisModule } from './redis/redis.module';
 import { MailModule } from './mail/mail.module';
+import { HotelModule } from './modules/hotel/hotel.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 @Module({
   imports: [
@@ -23,9 +23,6 @@ import { MailModule } from './mail/mail.module';
       autoLoadEntities: true,
       synchronize: true,
     }),
-    UsersModule,
-    MailModule,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -37,10 +34,12 @@ import { MailModule } from './mail/mail.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-     UsersModule,
+    UsersModule,
     GuestModule,
     RedisModule,
     MailModule,
+    HotelModule,
+    RoomsModule,
   ],
   controllers: [],
   providers: [

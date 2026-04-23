@@ -7,7 +7,9 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     Index,
+    ManyToOne,
 } from 'typeorm';
+import { Hotel } from '../hotel/hotel.entity';
 
 @Entity('rooms')
 @Index(['hotelId', 'roomNumber'], { unique: true })
@@ -38,10 +40,10 @@ export class Room {
 
     @Column({ type: 'enum', enum: RoomType })
     type!: RoomType;
-    // @ManyToOne(() => Hotel, (hotel) => hotel.rooms, {
-    //     onDelete: 'CASCADE',
-    // })
-    // hotel: Hotel;
+    @ManyToOne(() => Hotel, (hotel) => hotel.rooms, {
+        onDelete: 'CASCADE',
+    })
+    hotel!: Hotel;
 
     @Column()
     hotelId!: number;
