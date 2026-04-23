@@ -39,8 +39,8 @@ export class Room {
     // })
     // hotel: Hotel;
 
-    // @Column()
-    // hotelId: number;
+    @Column()
+    hotelId!: number;
 
     // @OneToMany(() => Booking, (booking) => booking.room)
     // bookings: Booking[];
