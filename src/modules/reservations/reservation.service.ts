@@ -5,10 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Reservation, ReservationStatus } from './reservation.entity';
+import { EntityManager, Repository } from 'typeorm';
+import { Reservation } from './reservation.entity';
 import { CreateReservationDto } from './dtos/create-reservation.dto';
 import { Room } from '../rooms/rooms.entity';
+import { ReservationStatus } from 'src/utils/enums';
+import { differenceInCalendarDays } from 'date-fns';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class ReservationService {
@@ -17,7 +20,8 @@ export class ReservationService {
     private readonly reservationRepo: Repository<Reservation>,
     @InjectRepository(Room)
     private readonly roomRepo: Repository<Room>,
-  ) {}
+    private dataSource: DataSource
+  ) { }
 
   /**
    * Creates a new reservation for the authenticated user.
@@ -32,50 +36,58 @@ export class ReservationService {
     userId: number,
     body: CreateReservationDto,
   ): Promise<Reservation> {
-    const room = await this.roomRepo.findOne({ where: { id: body.roomId } });
-    if (!room) throw new NotFoundException('Room not found');
-    if (!room.isAvailable)
-      throw new BadRequestException('Room is not available');
-
-    const checkIn = new Date(body.checkIn);
-    const checkOut = new Date(body.checkOut);
-
-    if (checkOut <= checkIn)
-      throw new BadRequestException('Check-out must be after check-in');
-
-    // Check if room is already reserved in this period
-    const conflict = await this.reservationRepo
-      .createQueryBuilder('r')
-      .where('r.roomId = :roomId', { roomId: body.roomId })
-      .andWhere('r.status != :cancelled', {
-        cancelled: ReservationStatus.CANCELLED,
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+    try {
+      const room = await queryRunner.manager.findOne(Room, {
+        where: { id: body.roomId },
+        lock: { mode: 'pessimistic_write' },
       })
-      .andWhere('r.checkIn < :checkOut AND r.checkOut > :checkIn', {
+      if (!room) throw new NotFoundException('Room not found');
+      if (!room.isAvailable)
+        throw new BadRequestException('Room is not available');
+
+      const checkIn = new Date(body.checkIn);
+      const checkOut = new Date(body.checkOut);
+
+      if (checkOut <= checkIn)
+        throw new BadRequestException('Check-out must be after check-in');
+
+      // Check if room is already reserved in this period
+      const conflict = await this.checkAvailability(room, checkIn, checkOut, queryRunner.manager)
+
+      if (!conflict.available)
+        throw new BadRequestException('Room is already reserved in this period');
+
+      const numberOfNights = differenceInCalendarDays(checkOut, checkIn);
+      const finalNights = numberOfNights === 0 ? 1 : numberOfNights
+      const totalPrice = finalNights * parseFloat(room.price);
+
+      const reservation = queryRunner.manager.create(Reservation, {
+        userId,
+        roomId: body.roomId,
         checkIn,
         checkOut,
+        numberOfNights,
+        totalPrice,
+        notes: body.notes ?? null,
       })
-      .getOne();
+      const savedReservation = await queryRunner.manager.save(reservation);
+      await queryRunner.commitTransaction();
 
-    if (conflict)
-      throw new BadRequestException('Room is already reserved in this period');
+      return savedReservation
+    } catch (error) {
+      console.log(error)
+      await queryRunner.rollbackTransaction();
+      throw error
 
-    const numberOfNights = Math.ceil(
-      (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    const totalPrice = numberOfNights * parseFloat(room.price);
-
-    const reservation = this.reservationRepo.create({
-      userId,
-      roomId: body.roomId,
-      checkIn,
-      checkOut,
-      numberOfNights,
-      totalPrice,
-      notes: body.notes ?? null,
-    });
-
-    return this.reservationRepo.save(reservation);
+    } finally {
+      await queryRunner.release();
+    }
   }
+
+
 
   /**
    * Retrieves all reservations for the authenticated user.
@@ -153,24 +165,24 @@ export class ReservationService {
    * @returns Object indicating availability.
    */
   public async checkAvailability(
-    roomId: number,
-    checkIn: string,
-    checkOut: string,
+    room: Room,
+    checkIn: Date,
+    checkOut: Date,
+    manager?: EntityManager
   ): Promise<{ available: boolean; message: string }> {
-    const room = await this.roomRepo.findOne({ where: { id: roomId } });
-    if (!room) throw new NotFoundException('Room not found');
+    const { id: roomId } = room;
     if (!room.isAvailable)
       return { available: false, message: 'Room is not available' };
-
-    const conflict = await this.reservationRepo
+    const repo = manager ? manager.getRepository(Reservation) : this.reservationRepo
+    const conflict = await repo
       .createQueryBuilder('r')
       .where('r.roomId = :roomId', { roomId })
       .andWhere('r.status != :cancelled', {
         cancelled: ReservationStatus.CANCELLED,
       })
       .andWhere('r.checkIn < :checkOut AND r.checkOut > :checkIn', {
-        checkIn: new Date(checkIn),
-        checkOut: new Date(checkOut),
+        checkIn,
+        checkOut
       })
       .getOne();
 

@@ -2,6 +2,7 @@
 import {
   Column,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -9,15 +10,11 @@ import {
 import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
-
-export enum ReservationStatus {
-  PENDING = 'pending',
-  CONFIRMED = 'confirmed',
-  CANCELLED = 'cancelled',
-  COMPLETED = 'completed',
-}
+import { ReservationStatus } from 'src/utils/enums';
 
 @Entity({ name: 'reservations' })
+@Index(['checkIn', 'checkOut', 'roomId'])
+@Index(['status'])
 export class Reservation {
   @PrimaryGeneratedColumn()
   id!: number;

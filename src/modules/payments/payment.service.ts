@@ -7,10 +7,16 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Payment, PaymentMethod, PaymentStatus } from './payment.entity';
-import { Reservation, ReservationStatus } from '../reservations/reservation.entity';
+import { Reservation } from '../reservations/reservation.entity';
 import { CreatePaymentDto } from './dtos/create-payment.dto';
 import { RefundPaymentDto } from './dtos/refund-payment.dto';
 import * as crypto from 'crypto';
+
+const RESERVATION_STATUS = {
+  CANCELLED: 'cancelled',
+  COMPLETED: 'completed',
+  CONFIRMED: 'confirmed',
+} as const;
 
 @Injectable()
 export class PaymentService {
@@ -43,9 +49,9 @@ export class PaymentService {
     if (!reservation) throw new NotFoundException('Reservation not found');
     if (reservation.userId !== userId)
       throw new BadRequestException('You are not authorized to pay for this reservation');
-    if (reservation.status === ReservationStatus.CANCELLED)
+    if ((reservation.status as unknown as string) === RESERVATION_STATUS.CANCELLED)
       throw new BadRequestException('Cannot pay for a cancelled reservation');
-    if (reservation.status === ReservationStatus.COMPLETED)
+    if ((reservation.status as unknown as string) === RESERVATION_STATUS.COMPLETED)
       throw new BadRequestException('Reservation is already completed');
 
     // Check if already paid
@@ -70,7 +76,7 @@ export class PaymentService {
       payment.paidAt = new Date();
 
       // Update reservation status to confirmed
-      reservation.status = ReservationStatus.CONFIRMED;
+      reservation.status = RESERVATION_STATUS.CONFIRMED as Reservation['status'];
       await this.reservationRepo.save(reservation);
     } else {
       // Cash stays pending until admin confirms
@@ -147,7 +153,7 @@ export class PaymentService {
     if (body.reason) payment.notes = `Refund reason: ${body.reason}`;
 
     // Cancel the reservation
-    payment.reservation.status = ReservationStatus.CANCELLED;
+    payment.reservation.status = RESERVATION_STATUS.CANCELLED as Reservation['status'];
     payment.reservation.cancelledAt = new Date();
     await this.reservationRepo.save(payment.reservation);
 

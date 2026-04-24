@@ -17,10 +17,16 @@ import { Roles } from '../users/decorators/user.role.decorator';
 import { UserId } from '../users/decorators/userId.decorator';
 import { UserEnum } from 'src/utils/enums';
 import { Reservation } from './reservation.entity';
+import { Room } from '../rooms/rooms.entity';
+import { Repository } from 'typeorm';
+import { CheckAvailabilityDto } from './dtos/check-availability.dto';
 
 @Controller('reservations')
 export class ReservationController {
-  constructor(private readonly reservationService: ReservationService) {}
+  constructor(
+    private readonly reservationService: ReservationService,
+    private readonly roomRepo: Repository<Room>,
+  ) { }
 
   /**
    * Creates a new reservation for the authenticated user.
@@ -50,11 +56,12 @@ export class ReservationController {
    */
   @Get('check-availability')
   public async checkAvailability(
-    @Query('roomId', ParseIntPipe) roomId: number,
-    @Query('checkIn') checkIn: string,
-    @Query('checkOut') checkOut: string,
+    @Query() query: CheckAvailabilityDto
   ): Promise<{ available: boolean; message: string }> {
-    return this.reservationService.checkAvailability(roomId, checkIn, checkOut);
+    const { roomId, checkIn, checkOut } = query;
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new Error('Room not found');
+    return this.reservationService.checkAvailability(room, new Date(checkIn), new Date(checkOut));
   }
 
   /**
