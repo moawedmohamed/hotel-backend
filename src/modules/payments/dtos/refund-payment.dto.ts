@@ -1,0 +1,8 @@
+/* eslint-disable prettier/prettier */
+import { IsOptional, IsString } from 'class-validator';
+
+export class RefundPaymentDto {
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}
