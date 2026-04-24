@@ -10,6 +10,10 @@ import { RedisModule } from './redis/redis.module';
 import { MailModule } from './mail/mail.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
+import { ReservationModule } from './modules/reservations/reservation.module';
+import { PaymentModule } from './modules/payments/payment.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { ExperienceModule } from './modules/experiences/experience.module';
 
 @Module({
   imports: [
@@ -40,6 +44,10 @@ import { RoomsModule } from './modules/rooms/rooms.module';
     MailModule,
     HotelModule,
     RoomsModule,
+    ReservationModule,
+    PaymentModule, 
+    AdminModule,
+    ExperienceModule,
   ],
   controllers: [],
   providers: [

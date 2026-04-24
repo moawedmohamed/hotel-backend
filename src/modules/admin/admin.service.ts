@@ -1,0 +1,247 @@
+/* eslint-disable prettier/prettier */
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from '../users/users.entity';
+import { Room } from '../rooms/rooms.entity';
+import { Hotel } from '../hotel/hotel.entity';
+import { Reservation, ReservationStatus } from '../reservations/reservation.entity';
+import { Payment, PaymentStatus } from '../payments/payment.entity';
+import { ManageRoomDto } from './dtos/manage-room.dto';
+import { CheckInOutDto } from './dtos/checkin-checkout.dto';
+
+@Injectable()
+export class AdminService {
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
+    @InjectRepository(Room)
+    private readonly roomRepo: Repository<Room>,
+    @InjectRepository(Hotel)
+    private readonly hotelRepo: Repository<Hotel>,
+    @InjectRepository(Reservation)
+    private readonly reservationRepo: Repository<Reservation>,
+    @InjectRepository(Payment)
+    private readonly paymentRepo: Repository<Payment>,
+  ) {}
+
+  // ============================================
+  // Dashboard Stats
+  // ============================================
+
+  /**
+   * Returns overall dashboard statistics including revenue,
+   * occupancy rate, total users, rooms, reservations, and payments.
+   */
+  public async getDashboardStats(): Promise<{
+    totalUsers: number;
+    totalHotels: number;
+    totalRooms: number;
+    availableRooms: number;
+    occupancyRate: string;
+    totalReservations: number;
+    pendingReservations: number;
+    confirmedReservations: number;
+    cancelledReservations: number;
+    totalRevenue: number;
+    monthlyRevenue: number;
+  }> {
+    const totalUsers = await this.userRepo.count();
+    const totalHotels = await this.hotelRepo.count();
+    const totalRooms = await this.roomRepo.count();
+    const availableRooms = await this.roomRepo.count({ where: { isAvailable: true } });
+
+    const occupancyRate = totalRooms > 0
+      ? (((totalRooms - availableRooms) / totalRooms) * 100).toFixed(1) + '%'
+      : '0%';
+
+    const totalReservations = await this.reservationRepo.count();
+    const pendingReservations = await this.reservationRepo.count({
+      where: { status: ReservationStatus.PENDING },
+    });
+    const confirmedReservations = await this.reservationRepo.count({
+      where: { status: ReservationStatus.CONFIRMED },
+    });
+    const cancelledReservations = await this.reservationRepo.count({
+      where: { status: ReservationStatus.CANCELLED },
+    });
+
+    // Total revenue from completed payments
+    const revenueResult = await this.paymentRepo
+      .createQueryBuilder('p')
+      .select('SUM(p.amount)', 'total')
+      .where('p.status = :status', { status: PaymentStatus.COMPLETED })
+      .getRawOne<{ total: string }>();
+    const totalRevenue = parseFloat(revenueResult?.total ?? '0');
+
+    // Monthly revenue (current month)
+    const now = new Date();
+    const monthlyResult = await this.paymentRepo
+      .createQueryBuilder('p')
+      .select('SUM(p.amount)', 'total')
+      .where('p.status = :status', { status: PaymentStatus.COMPLETED })
+      .andWhere('MONTH(p.paidAt) = :month AND YEAR(p.paidAt) = :year', {
+        month: now.getMonth() + 1,
+        year: now.getFullYear(),
+      })
+      .getRawOne<{ total: string }>();
+    const monthlyRevenue = parseFloat(monthlyResult?.total ?? '0');
+
+    return {
+      totalUsers,
+      totalHotels,
+      totalRooms,
+      availableRooms,
+      occupancyRate,
+      totalReservations,
+      pendingReservations,
+      confirmedReservations,
+      cancelledReservations,
+      totalRevenue,
+      monthlyRevenue,
+    };
+  }
+
+  // ============================================
+  // Manage Rooms
+  // ============================================
+
+  /**
+   * Updates a room's details by ID.
+   * @param roomId - The ID of the room to update.
+   * @param body - The fields to update.
+   * @returns The updated room.
+   * @throws NotFoundException if room not found.
+   */
+  public async updateRoom(roomId: number, body: ManageRoomDto): Promise<Room> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new NotFoundException('Room not found');
+    Object.assign(room, body);
+    return this.roomRepo.save(room);
+  }
+
+  /**
+   * Deletes a room by ID.
+   * @param roomId - The ID of the room to delete.
+   * @throws NotFoundException if room not found.
+   */
+  public async deleteRoom(roomId: number): Promise<{ message: string }> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new NotFoundException('Room not found');
+    await this.roomRepo.remove(room);
+    return { message: 'Room deleted successfully' };
+  }
+
+  /**
+   * Toggles the availability status of a room.
+   * @param roomId - The ID of the room.
+   * @returns The updated room.
+   * @throws NotFoundException if room not found.
+   */
+  public async toggleRoomAvailability(roomId: number): Promise<Room> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new NotFoundException('Room not found');
+    room.isAvailable = !room.isAvailable;
+    return this.roomRepo.save(room);
+  }
+
+  // ============================================
+  // Reservations Control
+  // ============================================
+
+  /**
+   * Updates the status of a reservation (check-in / check-out / confirm).
+   * @param reservationId - The ID of the reservation.
+   * @param body - The new status.
+   * @returns The updated reservation.
+   * @throws NotFoundException if reservation not found.
+   */
+  public async updateReservationStatus(
+    reservationId: number,
+    body: CheckInOutDto,
+  ): Promise<Reservation> {
+    const reservation = await this.reservationRepo.findOne({
+      where: { id: reservationId },
+    });
+    if (!reservation) throw new NotFoundException('Reservation not found');
+    reservation.status = body.status;
+    if (body.status === ReservationStatus.CANCELLED) {
+      reservation.cancelledAt = new Date();
+    }
+    return this.reservationRepo.save(reservation);
+  }
+
+  /**
+   * Retrieves all reservations with user and room details.
+   * @returns Array of all reservations.
+   */
+  public async getAllReservations(): Promise<Reservation[]> {
+    return this.reservationRepo.find({
+      relations: ['user', 'room'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  // ============================================
+  // Reports
+  // ============================================
+
+  /**
+   * Generates an analytics report including revenue by month,
+   * top booked rooms, and reservation trends.
+   */
+  public async getReports(): Promise<{
+    revenueByMonth: { month: string; revenue: number }[];
+    topBookedRooms: { roomId: number; title: string; totalBookings: number }[];
+    reservationsByStatus: { status: string; count: number }[];
+  }> {
+    // Revenue by month (last 6 months)
+    const revenueByMonth = await this.paymentRepo
+      .createQueryBuilder('p')
+      .select("DATE_FORMAT(p.paidAt, '%Y-%m')", 'month')
+      .addSelect('SUM(p.amount)', 'revenue')
+      .where('p.status = :status', { status: PaymentStatus.COMPLETED })
+      .andWhere("p.paidAt >= DATE_SUB(NOW(), INTERVAL 6 MONTH)")
+      .groupBy('month')
+      .orderBy('month', 'ASC')
+      .getRawMany<{ month: string; revenue: string }>();
+
+    // Top 5 most booked rooms
+    const topBookedRooms = await this.reservationRepo
+      .createQueryBuilder('r')
+      .select('r.roomId', 'roomId')
+      .addSelect('room.title', 'title')
+      .addSelect('COUNT(r.id)', 'totalBookings')
+      .leftJoin('r.room', 'room')
+      .where('r.status != :cancelled', { cancelled: ReservationStatus.CANCELLED })
+      .groupBy('r.roomId')
+      .addGroupBy('room.title')
+      .orderBy('totalBookings', 'DESC')
+      .limit(5)
+      .getRawMany<{ roomId: number; title: string; totalBookings: string }>();
+
+    // Reservations by status
+    const reservationsByStatus = await this.reservationRepo
+      .createQueryBuilder('r')
+      .select('r.status', 'status')
+      .addSelect('COUNT(r.id)', 'count')
+      .groupBy('r.status')
+      .getRawMany<{ status: string; count: string }>();
+
+    return {
+      revenueByMonth: revenueByMonth.map((r) => ({
+        month: r.month,
+        revenue: parseFloat(r.revenue),
+      })),
+      topBookedRooms: topBookedRooms.map((r) => ({
+        roomId: r.roomId,
+        title: r.title,
+        totalBookings: parseInt(r.totalBookings as unknown as string),
+      })),
+      reservationsByStatus: reservationsByStatus.map((r) => ({
+        status: r.status,
+        count: parseInt(r.count as unknown as string),
+      })),
+    };
+  }
+}
