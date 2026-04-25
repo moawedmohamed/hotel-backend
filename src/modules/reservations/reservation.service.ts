@@ -12,15 +12,19 @@ import { Room } from '../rooms/rooms.entity';
 import { ReservationStatus } from 'src/utils/enums';
 import { differenceInCalendarDays } from 'date-fns';
 import { DataSource } from 'typeorm';
+import { MailService } from 'src/mail/mail.service';
+import { Guest } from '../guest/guest.entity';
+import { IReservationEmailContext } from 'src/utils/types';
 
 @Injectable()
 export class ReservationService {
   constructor(
     @InjectRepository(Reservation)
+    @InjectRepository(Guest)
+    private readonly guestRepo: Repository<Guest>,
     private readonly reservationRepo: Repository<Reservation>,
-    @InjectRepository(Room)
-    private readonly roomRepo: Repository<Room>,
-    private dataSource: DataSource
+    private dataSource: DataSource,
+    private readonly mailService: MailService
   ) { }
 
   /**
@@ -33,9 +37,12 @@ export class ReservationService {
    * @throws BadRequestException if the room is not available or dates are invalid.
    */
   public async createReservation(
-    userId: number,
+    guestId: number,
     body: CreateReservationDto,
   ): Promise<Reservation> {
+    const user = await this.guestRepo.findOne({ where: { id: guestId } });
+    if (!user) throw new NotFoundException('User not found');
+
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -65,7 +72,7 @@ export class ReservationService {
       const totalPrice = finalNights * parseFloat(room.price);
 
       const reservation = queryRunner.manager.create(Reservation, {
-        userId,
+        guestId,
         roomId: body.roomId,
         checkIn,
         checkOut,
@@ -74,8 +81,16 @@ export class ReservationService {
         notes: body.notes ?? null,
       })
       const savedReservation = await queryRunner.manager.save(reservation);
+      const reservationEmailContext: IReservationEmailContext = {
+        userName: user.fullName,
+        roomType: room.type,
+        checkIn: savedReservation.checkIn,
+        checkOut: savedReservation.checkOut,
+        totalPrice: savedReservation.totalPrice,
+      };
       await queryRunner.commitTransaction();
-
+      await this.mailService.queueReservationEmail(user.email, reservationEmailContext);
+      await this.mailService.scheduleReminderEmail(user.email, reservationEmailContext);
       return savedReservation
     } catch (error) {
       console.log(error)

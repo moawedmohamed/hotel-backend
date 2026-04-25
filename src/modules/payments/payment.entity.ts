@@ -70,7 +70,7 @@ export class Payment {
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()
   user!: User;
-
+ 
   @Column()
   userId!: number;
 }
