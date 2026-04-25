@@ -11,6 +11,7 @@ import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { ReservationStatus } from 'src/utils/enums';
+import { Guest } from '../guest/guest.entity';
 
 @Entity({ name: 'reservations' })
 @Index(['checkIn', 'checkOut', 'roomId'])
@@ -64,6 +65,13 @@ export class Reservation {
   @ManyToOne(() => Room, { onDelete: 'CASCADE' })
   @JoinColumn()
   room!: Room;
+
+  @ManyToOne(() => Guest, (guest) => guest.reservations)
+  @JoinColumn({ name: 'guestId' })
+  guest!: Guest;
+
+  @Column()
+  guestId!: number;
 
   @Column()
   roomId!: number;

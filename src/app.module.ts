@@ -1,8 +1,8 @@
 /* eslint-disable prettier/prettier */
-import { Module, type Type } from '@nestjs/common';
+import { Inject, Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { ConfigModule } from '@nestjs/config'
+import { ConfigModule, ConfigService } from '@nestjs/config'
 import { UsersModule } from './modules/users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GuestModule } from './modules/guest/guest.module';
@@ -14,6 +14,7 @@ import { ReservationModule } from './modules/reservations/reservation.module';
 import { PaymentModule } from './modules/payments/payment.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ExperienceModule } from './modules/experiences/experience.module';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -27,6 +28,16 @@ import { ExperienceModule } from './modules/experiences/experience.module';
       autoLoadEntities: true,
       synchronize: true,
     }),
+    BullModule.forRootAsync({
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          host: configService.get('REDIS_HOST') ,
+          port: configService.get<number>('REDIS_PORT') || 6379,
+        },
+        inject: [ConfigService],
+      })
+    }),
+
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -45,7 +56,7 @@ import { ExperienceModule } from './modules/experiences/experience.module';
     HotelModule,
     RoomsModule,
     ReservationModule,
-    PaymentModule, 
+    PaymentModule,
     AdminModule,
     ExperienceModule,
   ],
