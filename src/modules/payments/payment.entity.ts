@@ -1,13 +1,14 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { User } from '../users/users.entity';
 import { Reservation } from '../reservations/reservation.entity';
 
@@ -49,15 +50,11 @@ export class Payment {
   @Column({ type: 'timestamp', nullable: true })
   refundedAt!: Date | null;
 
-  @Column({ type: 'timestamp', default: () => CURRENT_TIMESTAMP as string })
-  createdAt!: Date;
+ @CreateDateColumn({ precision: 6 })
+createdAt!: Date;
 
-  @Column({
-    type: 'timestamp',
-    default: CURRENT_TIMESTAMP as string,
-    onUpdate: CURRENT_TIMESTAMP as string,
-  })
-  updatedAt!: Date;
+@UpdateDateColumn({ precision: 6 })
+updatedAt!: Date;
 
   // Each payment belongs to one reservation
   @OneToOne(() => Reservation, { onDelete: 'CASCADE' })

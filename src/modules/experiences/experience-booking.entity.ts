@@ -1,12 +1,13 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { User } from '../users/users.entity';
 import { Experience } from './experience.entity';
 
@@ -42,15 +43,10 @@ export class ExperienceBooking {
 
   @Column({ type: 'timestamp', nullable: true })
   cancelledAt!: Date | null;
-
-  @Column({ type: 'timestamp', default: () => CURRENT_TIMESTAMP as string })
+  @CreateDateColumn({ precision: 6 })
   createdAt!: Date;
 
-  @Column({
-    type: 'timestamp',
-    default: CURRENT_TIMESTAMP as string,
-    onUpdate: CURRENT_TIMESTAMP as string,
-  })
+  @UpdateDateColumn({ precision: 6 })
   updatedAt!: Date;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })

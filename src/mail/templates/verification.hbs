@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    .container { max-width: 500px; margin: auto; background: white; padding: 30px; border-radius: 8px; }
+    .btn { display: inline-block; padding: 12px 24px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+    .footer { color: #999; font-size: 12px; margin-top: 30px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Email Verification</h2>
+    <p>Hello,</p>
+    <p>Please verify your email by clicking the button below:</p>
+    <a href="{{verificationUrl}}" class="btn">Verify Email</a>
+    <p>Or copy this link: {{verificationUrl}}</p>
+    <div class="footer">
+      <p>If you didn't request this, ignore this email.</p>
+    </div>
+  </div>
+</body>
+</html>

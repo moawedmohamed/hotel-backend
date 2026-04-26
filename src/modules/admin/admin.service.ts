@@ -1,14 +1,16 @@
 /* eslint-disable prettier/prettier */
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { Hotel } from '../hotel/hotel.entity';
-import { Reservation, ReservationStatus } from '../reservations/reservation.entity';
+import { Reservation } from '../reservations/reservation.entity';
 import { Payment, PaymentStatus } from '../payments/payment.entity';
 import { ManageRoomDto } from './dtos/manage-room.dto';
 import { CheckInOutDto } from './dtos/checkin-checkout.dto';
+import { ReservationStatus } from 'src/utils/enums';
+import { DashboardStats } from 'src/utils/types';
 
 @Injectable()
 export class AdminService {
@@ -25,27 +27,19 @@ export class AdminService {
     private readonly paymentRepo: Repository<Payment>,
   ) {}
 
+  private isReservationStatus(value: unknown): value is ReservationStatus {
+    return Object.values(ReservationStatus).includes(value as ReservationStatus);
+  }
+
   // ============================================
   // Dashboard Stats
-  // ============================================
+  // ============================================ const status: unknown = body.st
 
   /**
    * Returns overall dashboard statistics including revenue,
    * occupancy rate, total users, rooms, reservations, and payments.
    */
-  public async getDashboardStats(): Promise<{
-    totalUsers: number;
-    totalHotels: number;
-    totalRooms: number;
-    availableRooms: number;
-    occupancyRate: string;
-    totalReservations: number;
-    pendingReservations: number;
-    confirmedReservations: number;
-    cancelledReservations: number;
-    totalRevenue: number;
-    monthlyRevenue: number;
-  }> {
+  public async getDashboardStats(): Promise<DashboardStats> {
     const totalUsers = await this.userRepo.count();
     const totalHotels = await this.hotelRepo.count();
     const totalRooms = await this.roomRepo.count();
@@ -164,8 +158,14 @@ export class AdminService {
       where: { id: reservationId },
     });
     if (!reservation) throw new NotFoundException('Reservation not found');
-    reservation.status = body.status;
-    if (body.status === ReservationStatus.CANCELLED) {
+
+    const status: unknown = body.status;
+    if (!this.isReservationStatus(status)) {
+      throw new BadRequestException('Invalid reservation status');
+    }
+
+    reservation.status = status;
+    if (status === ReservationStatus.CANCELLED) {
       reservation.cancelledAt = new Date();
     }
     return this.reservationRepo.save(reservation);

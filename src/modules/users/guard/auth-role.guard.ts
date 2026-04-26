@@ -24,7 +24,7 @@ export class AuthRoleGard implements CanActivate {
         ])
         const request: Request = context.switchToHttp().getRequest();
         const [type, token] = request.headers.authorization?.split(' ') ?? [];
-        if (!roles || roles.length === 0) return false;
+        if (!roles || roles.length === 0) return true;
 
         if (type === 'Bearer' && token) {
             try {
