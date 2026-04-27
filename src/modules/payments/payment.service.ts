@@ -6,17 +6,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Payment, PaymentMethod, PaymentStatus } from './payment.entity';
+import { Payment, PaymentStatus } from './payment.entity';
 import { Reservation } from '../reservations/reservation.entity';
 import { CreatePaymentDto } from './dtos/create-payment.dto';
 import { RefundPaymentDto } from './dtos/refund-payment.dto';
 import * as crypto from 'crypto';
-
-const RESERVATION_STATUS = {
-  CANCELLED: 'cancelled',
-  COMPLETED: 'completed',
-  CONFIRMED: 'confirmed',
-} as const;
+import { PaymentMethod, ReservationStatus } from 'src/utils/enums';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class PaymentService {
@@ -25,7 +21,8 @@ export class PaymentService {
     private readonly paymentRepo: Repository<Payment>,
     @InjectRepository(Reservation)
     private readonly reservationRepo: Repository<Reservation>,
-  ) {}
+    private readonly dataSource: DataSource,
+  ) { }
 
   /**
    * Creates a payment for a reservation.
@@ -49,9 +46,9 @@ export class PaymentService {
     if (!reservation) throw new NotFoundException('Reservation not found');
     if (reservation.userId !== userId)
       throw new BadRequestException('You are not authorized to pay for this reservation');
-    if ((reservation.status as unknown as string) === RESERVATION_STATUS.CANCELLED)
+    if ((reservation.status) === ReservationStatus.CANCELLED)
       throw new BadRequestException('Cannot pay for a cancelled reservation');
-    if ((reservation.status as unknown as string) === RESERVATION_STATUS.COMPLETED)
+    if ((reservation.status) === ReservationStatus.COMPLETED)
       throw new BadRequestException('Reservation is already completed');
 
     // Check if already paid
@@ -76,7 +73,7 @@ export class PaymentService {
       payment.paidAt = new Date();
 
       // Update reservation status to confirmed
-      reservation.status = RESERVATION_STATUS.CONFIRMED as Reservation['status'];
+      reservation.status = ReservationStatus.CONFIRMED
       await this.reservationRepo.save(reservation);
     } else {
       // Cash stays pending until admin confirms
@@ -139,25 +136,41 @@ export class PaymentService {
   ): Promise<Payment> {
     const payment = await this.paymentRepo.findOne({
       where: { id: paymentId },
-      relations: ['reservation'],
+      relations: ['reservation', 'user'],
     });
     if (!payment) throw new NotFoundException('Payment not found');
-    if (payment.userId !== userId)
+    if (payment.user.id !== userId)
       throw new BadRequestException('You are not authorized to refund this payment');
     if (payment.status !== PaymentStatus.COMPLETED)
       throw new BadRequestException('Only completed payments can be refunded');
+    return this.dataSource.transaction(async manager => {
 
-    // Refund payment
-    payment.status = PaymentStatus.REFUNDED;
-    payment.refundedAt = new Date();
-    if (body.reason) payment.notes = `Refund reason: ${body.reason}`;
+      // 1. call gateway (real world)
+      // await this.paymentGateway.refund(payment.transactionId);
 
-    // Cancel the reservation
-    payment.reservation.status = RESERVATION_STATUS.CANCELLED as Reservation['status'];
-    payment.reservation.cancelledAt = new Date();
-    await this.reservationRepo.save(payment.reservation);
+      // 2. update payment
+      payment.status = PaymentStatus.REFUNDED;
+      payment.refundedAt = new Date();
+      if (body.reason) {
+        payment.notes = `Refund reason: ${body.reason}`;
+      }
 
-    return this.paymentRepo.save(payment);
+      await manager.save(payment);
+
+      // 3. update reservation
+      const reservation = payment.reservation;
+
+      if (reservation.status === ReservationStatus.CANCELLED) {
+        throw new BadRequestException('Already cancelled');
+      }
+
+      reservation.status = ReservationStatus.CANCELLED;
+      reservation.cancelledAt = new Date();
+
+      await manager.save(reservation);
+
+      return payment;
+    });
   }
 
   /**

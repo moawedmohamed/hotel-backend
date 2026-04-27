@@ -16,7 +16,7 @@ import { Reservation } from '../reservations/reservation.entity';
 export class Guest {
   @PrimaryGeneratedColumn()
   id!: number;
-  
+
   @Column({ type: 'varchar', length: 50 })
   fullName!: string;
 
@@ -36,10 +36,10 @@ export class Guest {
   address!: string | null;
 
   @CreateDateColumn({ precision: 6 })
-createdAt!: Date;
+  createdAt!: Date;
 
-@UpdateDateColumn({ precision: 6 })
-updatedAt!: Date;
+  @UpdateDateColumn({ precision: 6 })
+  updatedAt!: Date;
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()

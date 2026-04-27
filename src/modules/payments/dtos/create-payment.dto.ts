@@ -7,7 +7,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { PaymentMethod } from '../payment.entity';
+import { PaymentMethod } from 'src/utils/enums';
 
 export class CreatePaymentDto {
   @IsInt()
