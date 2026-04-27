@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    .container { max-width: 500px; margin: auto; background: white; padding: 30px; border-radius: 8px; }
+    .highlight { background: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    .footer { color: #999; font-size: 12px; margin-top: 30px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Reminder: Check-in Tomorrow</h2>
+    <p>Hello {{userName}},</p>
+    <div class="highlight">
+      <p>This is a friendly reminder that your check-in is tomorrow:</p>
+      <p><strong>{{checkIn}}</strong></p>
+    </div>
+    <p>We can't wait to see you!</p>
+    <div class="footer">
+      <p>Hotel Booking Team</p>
+    </div>
+  </div>
+</body>
+</html>

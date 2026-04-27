@@ -1,3 +1,10 @@
 {
-    "js/ts.tsdk.path": "node_modules\\typescript\\lib"
+    "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+    "chat.tools.terminal.autoApprove": {
+        "nest": true,
+        "/^sudo rm -rf dist && pnpm -s build && ls -R dist/mail/templates \\| sed -n '1,120p'$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
 }

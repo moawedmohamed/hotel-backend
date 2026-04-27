@@ -1,14 +1,15 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   OneToMany,
   OneToOne,
-  PrimaryGeneratedColumn
+  PrimaryGeneratedColumn,
+  UpdateDateColumn
 } from 'typeorm';
 import { User } from '../users/users.entity';
-import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { Reservation } from '../reservations/reservation.entity';
 
 @Entity({ name: 'guests' })
@@ -34,15 +35,11 @@ export class Guest {
   @Column({ type: 'varchar', length: 255, nullable: true })
   address!: string | null;
 
-  @Column({ type: 'timestamp', default: () => CURRENT_TIMESTAMP as string })
-  createdAt!: Date;
+  @CreateDateColumn({ precision: 6 })
+createdAt!: Date;
 
-  @Column({
-    type: 'timestamp',
-    default: CURRENT_TIMESTAMP as string,
-    onUpdate: CURRENT_TIMESTAMP as string,
-  })
-  updatedAt!: Date;
+@UpdateDateColumn({ precision: 6 })
+updatedAt!: Date;
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()

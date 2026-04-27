@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Inject, Module, type Type } from '@nestjs/common';
+import { Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule, ConfigService } from '@nestjs/config'
@@ -15,9 +15,14 @@ import { PaymentModule } from './modules/payments/payment.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ExperienceModule } from './modules/experiences/experience.module';
 import { BullModule } from '@nestjs/bullmq';
+import { JwtModule } from '@nestjs/jwt';
+import { AuthRoleGard } from './modules/users/guard/auth-role.guard';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST,
@@ -31,11 +36,16 @@ import { BullModule } from '@nestjs/bullmq';
     BullModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
         connection: {
-          host: configService.get('REDIS_HOST') ,
+          host: configService.get<string>('REDIS_HOST'),
           port: configService.get<number>('REDIS_PORT') || 6379,
         },
-        inject: [ConfigService],
       })
+      ,
+      inject: [ConfigService],
+    }),
+    JwtModule.register({
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '1d' },
     }),
 
     ThrottlerModule.forRoot({
@@ -46,9 +56,7 @@ import { BullModule } from '@nestjs/bullmq';
         },
       ],
     }),
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+
     UsersModule,
     GuestModule,
     RedisModule,
@@ -66,6 +74,10 @@ import { BullModule } from '@nestjs/bullmq';
       provide: APP_GUARD,
       useClass: ThrottlerGuard as Type<unknown>,
 
+    },
+    {
+      provide: APP_GUARD,
+      useClass: AuthRoleGard,
     },
   ],
 })

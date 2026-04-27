@@ -30,5 +30,6 @@ import { MailModule } from 'src/mail/mail.module';
   ],
   controllers: [UserController],
   providers: [UserService],
+  exports:[UserService,JwtModule]
 })
 export class UsersModule { }

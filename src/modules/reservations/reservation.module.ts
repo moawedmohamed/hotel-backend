@@ -8,10 +8,12 @@ import { ReservationController } from './reservation.controller';
 import { ReservationService } from './reservation.service';
 import { UsersModule } from '../users/users.module';
 import { Room } from '../rooms/rooms.entity';
+import { Guest } from '../guest/guest.entity';
+import { MailModule } from 'src/mail/mail.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Reservation, Room]),
+    TypeOrmModule.forFeature([Reservation, Room,Guest]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -19,6 +21,7 @@ import { Room } from '../rooms/rooms.entity';
         signOptions: { expiresIn: '1d' },
       }),
     }),
+    MailModule  ,
     UsersModule,
   ],
   controllers: [ReservationController],

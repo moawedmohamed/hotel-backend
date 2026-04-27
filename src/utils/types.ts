@@ -24,6 +24,7 @@ export interface AuthenticatedRequest extends Request {
     user: { id: number, userType: string };
 }
 export interface IReservationEmailContext {
+    reservationId: number | string;
     userName: string;
     roomType: string;
     checkIn: Date | string;
@@ -35,12 +36,23 @@ export interface IEmailJobData {
     to: string;
     subject: string;
     template: string;
-    context: {
-        userName: string;
-        roomType: string;
-        checkIn: string | Date;
-        checkOut: string | Date;
-        totalPrice: number;
-        [key: string]: any; // للسماح ببيانات إضافية إذا لزم الأمر
-    };
+    context: Record<string, any>;
+}
+
+export interface DashboardStats {
+    // --- إحصائيات المستخدمين والمنشآت ---
+    totalUsers: number;
+    totalHotels: number;
+    totalRooms: number;
+    availableRooms: number;
+
+    occupancyRate: string
+    totalReservations: number;
+    pendingReservations: number;
+    confirmedReservations: number;
+    cancelledReservations: number;
+
+    // --- البيانات المالية ---
+    totalRevenue: number;
+    monthlyRevenue: number;
 }

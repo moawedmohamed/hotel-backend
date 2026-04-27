@@ -19,9 +19,9 @@ import { IReservationEmailContext } from 'src/utils/types';
 @Injectable()
 export class ReservationService {
   constructor(
-    @InjectRepository(Reservation)
     @InjectRepository(Guest)
     private readonly guestRepo: Repository<Guest>,
+    @InjectRepository(Reservation)
     private readonly reservationRepo: Repository<Reservation>,
     private dataSource: DataSource,
     private readonly mailService: MailService
@@ -82,6 +82,7 @@ export class ReservationService {
       })
       const savedReservation = await queryRunner.manager.save(reservation);
       const reservationEmailContext: IReservationEmailContext = {
+        reservationId: savedReservation.id,
         userName: user.fullName,
         roomType: room.type,
         checkIn: savedReservation.checkIn,

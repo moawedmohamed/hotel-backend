@@ -20,11 +20,13 @@ import { Reservation } from './reservation.entity';
 import { Room } from '../rooms/rooms.entity';
 import { Repository } from 'typeorm';
 import { CheckAvailabilityDto } from './dtos/check-availability.dto';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Controller('reservations')
 export class ReservationController {
   constructor(
     private readonly reservationService: ReservationService,
+    @InjectRepository(Room)
     private readonly roomRepo: Repository<Room>,
   ) { }
 
