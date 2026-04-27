@@ -16,3 +16,8 @@ export enum ReservationStatus {
     CANCELLED = 'cancelled',
     COMPLETED = 'completed',
 }
+
+export enum PaymentMethod {
+  CREDIT_CARD = 'credit_card',
+  CASH = 'cash',
+}

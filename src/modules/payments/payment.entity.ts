@@ -11,11 +11,9 @@ import {
 } from 'typeorm';
 import { User } from '../users/users.entity';
 import { Reservation } from '../reservations/reservation.entity';
+import { PaymentMethod } from 'src/utils/enums';
 
-export enum PaymentMethod {
-  CREDIT_CARD = 'credit_card',
-  CASH = 'cash',
-}
+
 
 export enum PaymentStatus {
   PENDING = 'pending',
@@ -50,11 +48,11 @@ export class Payment {
   @Column({ type: 'timestamp', nullable: true })
   refundedAt!: Date | null;
 
- @CreateDateColumn({ precision: 6 })
-createdAt!: Date;
+  @CreateDateColumn({ precision: 6 })
+  createdAt!: Date;
 
-@UpdateDateColumn({ precision: 6 })
-updatedAt!: Date;
+  @UpdateDateColumn({ precision: 6 })
+  updatedAt!: Date;
 
   // Each payment belongs to one reservation
   @OneToOne(() => Reservation, { onDelete: 'CASCADE' })
@@ -67,7 +65,7 @@ updatedAt!: Date;
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()
   user!: User;
- 
+
   @Column()
   userId!: number;
 }
