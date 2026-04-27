@@ -56,7 +56,6 @@ import { AuthRoleGard } from './modules/users/guard/auth-role.guard';
         },
       ],
     }),
-
     UsersModule,
     GuestModule,
     RedisModule,
