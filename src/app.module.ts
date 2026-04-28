@@ -11,7 +11,7 @@ import { MailModule } from './mail/mail.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
 import { ReservationModule } from './modules/reservations/reservation.module';
-import { PaymentModule } from './modules/payments/payment.module';
+import { PaymentModule } from './modules/payments/payment/payment.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ExperienceModule } from './modules/experiences/experience.module';
 import { BullModule } from '@nestjs/bullmq';
