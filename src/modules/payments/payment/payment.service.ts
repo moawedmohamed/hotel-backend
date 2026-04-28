@@ -7,9 +7,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Payment, PaymentStatus } from './payment.entity';
-import { Reservation } from '../reservations/reservation.entity';
-import { CreatePaymentDto } from './dtos/create-payment.dto';
-import { RefundPaymentDto } from './dtos/refund-payment.dto';
+import { Reservation } from '../../reservations/reservation.entity';
+import { CreatePaymentDto } from '../dtos/create-payment.dto';
+import { RefundPaymentDto } from '../dtos/refund-payment.dto';
 import * as crypto from 'crypto';
 import { PaymentMethod, ReservationStatus } from 'src/utils/enums';
 import { DataSource } from 'typeorm';

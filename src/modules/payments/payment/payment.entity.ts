@@ -9,8 +9,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../users/users.entity';
-import { Reservation } from '../reservations/reservation.entity';
+import { User } from '../../users/users.entity';
+import { Reservation } from '../../reservations/reservation.entity';
 import { PaymentMethod } from 'src/utils/enums';
 
 
@@ -48,6 +48,15 @@ export class Payment {
   @Column({ type: 'timestamp', nullable: true })
   refundedAt!: Date | null;
 
+
+  @Column({ nullable: true })
+  stripeSessionId?: string;
+
+  @Column({ nullable: true })
+  stripePaymentIntentId?: string;
+
+  @Column({ nullable: true })
+  stripeEventId?: string;
   @CreateDateColumn({ precision: 6 })
   createdAt!: Date;
 

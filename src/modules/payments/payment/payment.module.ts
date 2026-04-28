@@ -6,8 +6,8 @@ import { ConfigService } from '@nestjs/config';
 import { Payment } from './payment.entity';
 import { PaymentController } from './payment.controller';
 import { PaymentService } from './payment.service';
-import { UsersModule } from '../users/users.module';
-import { Reservation } from '../reservations/reservation.entity';
+import { UsersModule } from '../../users/users.module';
+import { Reservation } from '../../reservations/reservation.entity';
 
 @Module({
   imports: [

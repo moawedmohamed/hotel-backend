@@ -9,7 +9,7 @@ import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { Hotel } from '../hotel/hotel.entity';
 import { Reservation } from '../reservations/reservation.entity';
-import { Payment } from '../payments/payment.entity';
+import { Payment } from '../payments/payment/payment.entity';
 import { UsersModule } from '../users/users.module';
 
 @Module({

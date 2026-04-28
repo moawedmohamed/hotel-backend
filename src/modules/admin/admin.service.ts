@@ -6,7 +6,7 @@ import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { Hotel } from '../hotel/hotel.entity';
 import { Reservation } from '../reservations/reservation.entity';
-import { Payment, PaymentStatus } from '../payments/payment.entity';
+import { Payment, PaymentStatus } from '../payments/payment/payment.entity';
 import { ManageRoomDto } from './dtos/manage-room.dto';
 import { CheckInOutDto } from './dtos/checkin-checkout.dto';
 import { ReservationStatus } from 'src/utils/enums';
