@@ -47,7 +47,24 @@ export class RoomsService {
         return this.roomRepo.save(newRoom);
     }
     public async getRooms() {
-        return this.roomRepo.find();
+        type RoomGroupedResult = {
+            type: string;
+            count: string;
+            rooms: Room[];
+        };
+
+        const results = await this.roomRepo
+            .createQueryBuilder('room').
+            select('room.type', 'type')
+            .addSelect('COUNT(room.type)', 'count')
+            .groupBy('room.type')
+            .addSelect('JSON_AGG(room.*)', 'rooms')
+            .groupBy('room.type')
+            .getRawMany<RoomGroupedResult>();
+        return results.map((item) => ({
+            ...item,
+            count: Number.parseInt(item.count, 10)
+        }));
     }
     public async getRoom(id: number) {
         return this.roomRepo.findOne({ where: { id } });
