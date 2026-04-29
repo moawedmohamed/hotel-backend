@@ -5,6 +5,7 @@ import { Repository } from "typeorm";
 import Redis from "ioredis";
 import { InjectRepository } from "@nestjs/typeorm";
 import { UpdateRoomDto } from "./dtos/update-room.dto";
+import { RoomGroupedResponse, RoomGroupedResult } from "src/utils/types";
 
 /* eslint-disable prettier/prettier */
 @Injectable()
@@ -52,16 +53,6 @@ export class RoomsService {
         return saved;
     }
     public async getRooms() {
-        type RoomGroupedResult = {
-            type: string;
-            count: string;
-            rooms: Room[];
-        };
-        type RoomGroupedResponse = {
-            type: string;
-            count: number;
-            rooms: Room[];
-        };
         const cached = await this.redis.get(this.roomsCacheKey);
         if (cached) {
             // JSON.parse returns `any`; cast to the expected cached shape to satisfy eslint/no-unsafe-return.
