@@ -11,17 +11,7 @@ import {
 } from 'typeorm';
 import { User } from '../../users/users.entity';
 import { Reservation } from '../../reservations/reservation.entity';
-import { PaymentMethod } from 'src/utils/enums';
-
-
-
-export enum PaymentStatus {
-  PENDING = 'pending',
-  COMPLETED = 'completed',
-  REFUNDED = 'refunded',
-  FAILED = 'failed',
-}
-
+import { PaymentMethod, PaymentStatus } from 'src/utils/enums'
 @Entity({ name: 'payments' })
 export class Payment {
   @PrimaryGeneratedColumn()
@@ -63,6 +53,8 @@ export class Payment {
   @UpdateDateColumn({ precision: 6 })
   updatedAt!: Date;
 
+  @Column({ default: 'usd' })
+  currency!: string;
   // Each payment belongs to one reservation
   @OneToOne(() => Reservation, { onDelete: 'CASCADE' })
   @JoinColumn()

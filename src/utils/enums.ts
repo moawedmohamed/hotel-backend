@@ -21,3 +21,10 @@ export enum PaymentMethod {
   CREDIT_CARD = 'credit_card',
   CASH = 'cash',
 }
+
+export enum PaymentStatus {
+  PENDING = 'pending',
+  COMPLETED = 'completed',
+  REFUNDED = 'refunded',
+  FAILED = 'failed',
+}
