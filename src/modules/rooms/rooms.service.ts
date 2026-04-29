@@ -9,6 +9,9 @@ import { UpdateRoomDto } from "./dtos/update-room.dto";
 /* eslint-disable prettier/prettier */
 @Injectable()
 export class RoomsService {
+    private readonly roomsCacheKey = 'rooms:grouped';
+    private readonly roomsCacheTtlSeconds = 300;
+
     constructor(
         @InjectRepository(Room)
         private readonly roomRepo: Repository<Room>,
@@ -44,7 +47,9 @@ export class RoomsService {
             description,
             images,
         });
-        return this.roomRepo.save(newRoom);
+        const saved = await this.roomRepo.save(newRoom);
+        await this.redis.del(this.roomsCacheKey);
+        return saved;
     }
     public async getRooms() {
         type RoomGroupedResult = {
@@ -52,19 +57,40 @@ export class RoomsService {
             count: string;
             rooms: Room[];
         };
+        type RoomGroupedResponse = {
+            type: string;
+            count: number;
+            rooms: Room[];
+        };
+        const cached = await this.redis.get(this.roomsCacheKey);
+        if (cached) {
+            // JSON.parse returns `any`; cast to the expected cached shape to satisfy eslint/no-unsafe-return.
+            const parsed = JSON.parse(cached) as RoomGroupedResponse[];
+            return parsed;
+        }
 
         const results = await this.roomRepo
-            .createQueryBuilder('room').
-            select('room.type', 'type')
+            .createQueryBuilder('room')
+            .select('room.type', 'type')
             .addSelect('COUNT(room.type)', 'count')
             .groupBy('room.type')
             .addSelect('JSON_AGG(room.*)', 'rooms')
             .groupBy('room.type')
             .getRawMany<RoomGroupedResult>();
-        return results.map((item) => ({
+
+        const mapped: RoomGroupedResponse[] = results.map((item) => ({
             ...item,
-            count: Number.parseInt(item.count, 10)
+            count: Number.parseInt(item.count, 10),
         }));
+
+        await this.redis.set(
+            this.roomsCacheKey,
+            JSON.stringify(mapped),
+            "EX",
+            this.roomsCacheTtlSeconds,
+        );
+
+        return mapped;
     }
     public async getRoom(id: number) {
         return this.roomRepo.findOne({ where: { id } });
@@ -80,14 +106,18 @@ export class RoomsService {
         );
         Object.assign(room, filtered
         )
-        return this.roomRepo.save(room);
+        const saved = await this.roomRepo.save(room);
+        await this.redis.del(this.roomsCacheKey);
+        return saved;
     }
     public async deleteRoom(id: number, hotelId: number) {
         const room = await this.roomRepo.findOne({ where: { id, hotelId } });
         if (!room) {
             throw new BadRequestException('Room not found');
         }
-        return this.roomRepo.remove(room);
+        const removed = await this.roomRepo.remove(room);
+        await this.redis.del(this.roomsCacheKey);
+        return removed;
     }
 
 }
