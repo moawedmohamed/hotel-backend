@@ -17,6 +17,8 @@ import { ExperienceModule } from './modules/experiences/experience.module';
 import { BullModule } from '@nestjs/bullmq';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthRoleGard } from './modules/users/guard/auth-role.guard';
+import { StripeModule } from './modules/payments/stripe/stripe.module';
+import { WebhookModule } from './modules/payments/webhook/webhook.module';
 
 @Module({
   imports: [
@@ -56,6 +58,8 @@ import { AuthRoleGard } from './modules/users/guard/auth-role.guard';
         },
       ],
     }),
+    WebhookModule,
+    StripeModule,
     UsersModule,
     GuestModule,
     RedisModule,

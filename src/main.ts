@@ -6,7 +6,9 @@ import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    rawBody: true,
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -16,9 +18,9 @@ async function bootstrap() {
   );
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
   app.enableCors({
-  origin: true,
-  credentials: true,
-});
+    origin: true,
+    credentials: true,
+  });
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
   console.log(process.env.PORT)
 
