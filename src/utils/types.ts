@@ -1,3 +1,5 @@
+import { Room } from "src/modules/rooms/rooms.entity";
+
 /* eslint-disable prettier/prettier */
 export type JWTPayloadType = {
     id: number,
@@ -56,3 +58,15 @@ export interface DashboardStats {
     totalRevenue: number;
     monthlyRevenue: number;
 }
+
+
+export type RoomGroupedResult = {
+    type: string;
+    count: string;
+    rooms: Room[];
+};
+export type RoomGroupedResponse = {
+    type: string;
+    count: number;
+    rooms: Room[];
+};
