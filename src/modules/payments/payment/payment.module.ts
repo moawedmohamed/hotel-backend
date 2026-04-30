@@ -25,4 +25,4 @@ import { Reservation } from '../../reservations/reservation.entity';
   providers: [PaymentService],
   exports: [PaymentService],
 })
-export class PaymentModule {}
+export class PaymentModule { }
