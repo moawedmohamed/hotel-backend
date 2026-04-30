@@ -30,6 +30,9 @@ export class Payment {
   transactionId!: string | null;
 
   @Column({ type: 'text', nullable: true })
+  receiptUrl!: string | null;
+
+  @Column({ type: 'text', nullable: true })
   notes!: string | null;
 
   @Column({ type: 'timestamp', nullable: true })
@@ -42,11 +45,12 @@ export class Payment {
   @Column({ nullable: true })
   stripeSessionId?: string;
 
-  @Column({ nullable: true })
-  stripePaymentIntentId?: string;
+  @Column({ type: "text", nullable: true })
+  stripePaymentIntentId?: string | null;
 
   @Column({ nullable: true })
   stripeEventId?: string;
+
   @CreateDateColumn({ precision: 6 })
   createdAt!: Date;
 

@@ -14,7 +14,7 @@ import { CreatePaymentIntentDto } from "./dtos/createPaymentIntent.dto";
 export class PaymentService {
     private readonly logger = new Logger(PaymentService.name);
     constructor(
-        @Inject(STRIPE_CLIENT) private readonly stripe: Stripe.Stripe,
+        @Inject(STRIPE_CLIENT) private readonly stripe: Stripe,
         @InjectRepository(Payment)
         private readonly paymentRepository: Repository<Payment>,
         private readonly configService: ConfigService,
@@ -62,6 +62,7 @@ export class PaymentService {
         return intent;
 
     }
+    // * Handle Stripe webhook events to update payment status
     public async handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
         const paymentIntentId =
             (session as { payment_intent?: string | Stripe.PaymentIntent | null }).payment_intent;
@@ -70,9 +71,25 @@ export class PaymentService {
             { stripeSessionId: session.id },
             {
                 status: PaymentStatus.COMPLETED,
-                amount: session.total_details,
+                amount: session.amount_total ?? 0,
+                currency: session.currency ?? 'usd',
                 paidAt: new Date(),
                 stripePaymentIntentId: typeof paymentIntentId === 'string' ? paymentIntentId : null,
+            }
+        )
+    }
+
+    public async handlePaymentIntentSucceeded(intent: Stripe.PaymentIntent) {
+        const receiptUrl = typeof intent.latest_charge === 'object'
+            ? (intent.latest_charge as Stripe.Charge).receipt_url : null
+        await this.paymentRepository.update(
+            { stripePaymentIntentId: intent.id },
+            {
+                status: PaymentStatus.COMPLETED,
+                receiptUrl: receiptUrl,
+                amount: intent.amount ?? 0,
+                currency: intent.currency ?? 'usd',
+                paidAt: new Date(),
             }
         )
     }
