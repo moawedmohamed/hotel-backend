@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { CreateRoomDto } from "src/modules/rooms/dtos/create-room.dto";
 import { RoomType } from "src/utils/enums";
 
