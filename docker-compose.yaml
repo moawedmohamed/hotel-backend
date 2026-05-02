@@ -5,8 +5,6 @@ services:
     restart: always
     ports:
       - '5432:5432'
-    env_file:
-      - .env
     environment:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -25,15 +23,8 @@ services:
     restart: always
     ports:
       - '6379:6379'
-    env_file:
-      - .env
     volumes:
       - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
   pgadmin:
     image: dpage/pgadmin4
     container_name: nestjs-pgadmin
@@ -59,10 +50,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     environment:
-      REDIS_HOST: redis
       DB_HOST: postgres
       DB_PORT: ${DB_PORT}
       DB_USER: ${DB_USERNAME}

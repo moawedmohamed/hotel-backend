@@ -75,7 +75,7 @@ importers:
         specifier: ^7.8.1
         version: 7.8.2
       stripe:
-        specifier: ^20.4.1
+        specifier: ^20
         version: 20.4.1(@types/node@24.12.2)
       typeorm:
         specifier: ^0.3.28
