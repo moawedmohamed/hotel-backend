@@ -19,7 +19,7 @@ import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserEnum } from 'src/utils/enums';
 
-@Controller('rooms')
+@Controller('api/rooms')
 export class RoomsController {
     constructor(private readonly roomsService: RoomsService) { }
 

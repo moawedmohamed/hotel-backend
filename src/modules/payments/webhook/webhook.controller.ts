@@ -5,7 +5,7 @@ import { type Request } from "express";
 import Stripe from "stripe";
 
 /* eslint-disable prettier/prettier */
-@Controller('webhook')
+@Controller('api/webhook')
 export class WebhookController {
     constructor(
         private readonly paymentsService: PaymentService,

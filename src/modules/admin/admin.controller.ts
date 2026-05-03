@@ -16,7 +16,7 @@ import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserEnum } from 'src/utils/enums';
 
-@Controller('admin')
+@Controller('api/admin')
 @Roles(UserEnum.ADMIN)
 @UseGuards(AuthRoleGard)
 export class AdminController {

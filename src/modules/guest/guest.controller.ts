@@ -19,7 +19,7 @@ import { UserId } from '../users/decorators/userId.decorator';
 import { UserEnum } from 'src/utils/enums';
 import { Guest } from './guest.entity';
 
-@Controller('guests')
+@Controller('api/guests')
 export class GuestController {
   constructor(private readonly guestService: GuestService) {}
 
