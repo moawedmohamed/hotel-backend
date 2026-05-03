@@ -35,7 +35,7 @@ export class Hotel {
     @Column({ type: 'float', default: 0 })
     rating!: number; // user rating
 
-    @Column({ default: true })
+    @Column({ name: 'isActive', type: 'boolean', default: true })
     isActive!: boolean;
 
     @Column('json', { nullable: true })
