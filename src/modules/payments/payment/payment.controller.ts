@@ -21,7 +21,7 @@ import { CreateCheckoutSessionDto } from './dtos/CreateCheckoutSessionDto.dto';
 import { CreatePaymentIntentDto } from './dtos/createPaymentIntent.dto';
 
 @UseGuards(AuthGuard)
-@Controller('payments')
+@Controller('api/payments')
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) { }
 

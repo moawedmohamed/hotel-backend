@@ -19,7 +19,7 @@ import { UserEnum } from 'src/utils/enums';
 import { Experience } from './experience.entity';
 import { ExperienceBooking } from './experience-booking.entity';
 
-@Controller('experiences')
+@Controller('api/experiences')
 export class ExperienceController {
   constructor(private readonly experienceService: ExperienceService) {}
 

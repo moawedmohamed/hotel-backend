@@ -22,7 +22,7 @@ import { Repository } from 'typeorm';
 import { CheckAvailabilityDto } from './dtos/check-availability.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 
-@Controller('reservations')
+@Controller('api/reservations')
 export class ReservationController {
   constructor(
     private readonly reservationService: ReservationService,
