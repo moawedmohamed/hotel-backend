@@ -5,7 +5,7 @@ import { Repository } from "typeorm";
 import Redis from "ioredis";
 import { InjectRepository } from "@nestjs/typeorm";
 import { UpdateRoomDto } from "./dtos/update-room.dto";
-import { PaginatedResponse, PaginationMeta, RoomGroupedResponse, RoomGroupedResult } from "src/utils/types";
+import { PaginatedResponse, RoomGroupedResponse, RoomGroupedResult } from "src/utils/types";
 import { PaginationDto } from "./dtos/pagination.dto";
 
 /* eslint-disable prettier/prettier */
@@ -59,9 +59,8 @@ export class RoomsService {
         const cached = await this.redis.get(this.roomsCacheKey);
         if (cached) {
             console.log('first')
-            // JSON.parse returns `any`; cast to the expected cached shape to satisfy eslint/no-unsafe-return.
-            return JSON.parse(cached) as PaginationMeta<RoomGroupedResponse[]>;
-            
+            return JSON.parse(cached) as PaginatedResponse<RoomGroupedResponse[]>;
+
         }
         const totalGroupsQuery = await this.roomRepo
             .createQueryBuilder('room')
