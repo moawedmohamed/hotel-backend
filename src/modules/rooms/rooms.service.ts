@@ -5,7 +5,8 @@ import { Repository } from "typeorm";
 import Redis from "ioredis";
 import { InjectRepository } from "@nestjs/typeorm";
 import { UpdateRoomDto } from "./dtos/update-room.dto";
-import { RoomGroupedResponse, RoomGroupedResult } from "src/utils/types";
+import { PaginatedResponse, PaginationMeta, RoomGroupedResponse, RoomGroupedResult } from "src/utils/types";
+import { PaginationDto } from "./dtos/pagination.dto";
 
 /* eslint-disable prettier/prettier */
 @Injectable()
@@ -52,14 +53,22 @@ export class RoomsService {
         await this.redis.del(this.roomsCacheKey);
         return saved;
     }
-    public async getRooms() {
+    public async getRooms(paginationDio: PaginationDto): Promise<PaginatedResponse<RoomGroupedResponse[]>> {
+        const { page = 1, limit = 10 } = paginationDio;
+        const skip = (page - 1) * limit;
         const cached = await this.redis.get(this.roomsCacheKey);
         if (cached) {
+            console.log('first')
             // JSON.parse returns `any`; cast to the expected cached shape to satisfy eslint/no-unsafe-return.
-            const parsed = JSON.parse(cached) as RoomGroupedResponse[];
-            return parsed;
+            return JSON.parse(cached) as PaginationMeta<RoomGroupedResponse[]>;
+            
         }
+        const totalGroupsQuery = await this.roomRepo
+            .createQueryBuilder('room')
+            .select('COUNT(DISTINCT room.type)', 'count')
+            .getRawOne<{ count: string }>();
 
+        const totalItems = Number(totalGroupsQuery?.count);
         const results = await this.roomRepo
             .createQueryBuilder('room')
             .select('room.type', 'type')
@@ -67,21 +76,45 @@ export class RoomsService {
             .groupBy('room.type')
             .addSelect('JSON_AGG(room.*)', 'rooms')
             .groupBy('room.type')
+            .skip(skip)
+            .take(limit)
             .getRawMany<RoomGroupedResult>();
 
         const mapped: RoomGroupedResponse[] = results.map((item) => ({
-            ...item,
+            type: item.type,
+            rooms: Array.isArray(item.rooms)
+                ? item.rooms
+                : JSON.parse(item.rooms as string) as Room[],
             count: Number.parseInt(item.count, 10),
         }));
+        const response = {
+            data: mapped,
+            meta: {
+                totalItem: totalItems,
+                itemCount: mapped.length,
+                itemsPerPage: limit,
+                totalPages: Math.ceil(totalItems / limit),
+                currentPage: page,
 
+            }
+        };
         await this.redis.set(
             this.roomsCacheKey,
-            JSON.stringify(mapped),
+            JSON.stringify(response),
             "EX",
             this.roomsCacheTtlSeconds,
         );
 
-        return mapped;
+        return {
+            data: mapped,
+            meta: {
+                totalItem: totalItems,
+                itemCount: mapped.length,
+                itemsPerPage: limit,
+                totalPages: Math.ceil(totalItems / limit),
+                currentPage: page,
+            }
+        };
     }
     public async getRoom(id: number) {
         return this.roomRepo.findOne({ where: { id } });
