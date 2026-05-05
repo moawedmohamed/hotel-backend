@@ -30,7 +30,7 @@ export class UserController {
         return this.userService.login(loginDto);
     }
     @Get('/profile')
-    // @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard)
     public async getProfile(@UserId() userId: number): Promise<User> {
         return this.userService.getProfile(userId);
     }
