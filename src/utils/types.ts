@@ -70,3 +70,14 @@ export type RoomGroupedResponse = {
     count: number;
     rooms: Room[];
 };
+export interface PaginationMeta {
+    totalItem: number;
+    itemCount: number;
+    itemsPerPage: number;
+    totalPages: number;
+    currentPage: number;
+}
+export interface PaginatedResponse<T>{
+    data: T;
+    meta: PaginationMeta;
+}
