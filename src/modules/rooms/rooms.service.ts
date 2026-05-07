@@ -7,7 +7,7 @@ import Redis from "ioredis";
 import { InjectRepository } from "@nestjs/typeorm";
 import { UpdateRoomDto } from "./dtos/update-room.dto";
 import { PaginatedResponse, RoomGroupedResponse } from "src/utils/types";
-import { PaginationDto } from "./dtos/pagination.dto";
+import { RoomFilterDto } from "./dtos/room-filter.dto";
 
 /* eslint-disable prettier/prettier */
 @Injectable()
@@ -54,20 +54,65 @@ export class RoomsService {
         await this.redis.del(this.roomsCacheKey);
         return saved;
     }
-    public async getRooms(paginationDio: PaginationDto): Promise<PaginatedResponse<RoomGroupedResponse[]>> {
-        const { page = 1, limit = 10 } = paginationDio;
-        const skip = (page - 1) * limit;
-        const cacheKey = `${this.roomsCacheKey}:${page}:${limit}`;
+    public async getRooms(filterDto: RoomFilterDto): Promise<PaginatedResponse<RoomGroupedResponse[]>> {
+        const {
+            page = 1,
+            limit = 10,
+            minPrice,
+            maxPrice,
+            categories,
+            amenities,
+            checkIn,
+            checkOut,
+        } = filterDto;
+        const query = this.roomRepo.createQueryBuilder("room");
+        if (minPrice) {
+            query.andWhere("room.price >= :minPrice", { minPrice });
+        }
+
+        if (minPrice !== undefined) {
+            query.andWhere("room.price >= :minPrice", { minPrice });
+        }
+
+        if (maxPrice !== undefined) {
+            query.andWhere("room.price <= :maxPrice", { maxPrice });
+        }
+        if (checkIn && checkOut && checkIn < checkOut) {
+            query.andWhere(
+                `NOT EXISTS(
+                SELECT r."roomId" from reservations r
+                WHERE r."checkIn" <= :checkOut
+                AND r."checkOut" >= :checkIn
+                )`, { checkIn, checkOut }
+            )
+        }
+        if (amenities?.length) {
+            query.andWhere(
+                `room.amenities @> :amenities`,
+                { amenities: JSON.stringify(amenities) }
+            );
+        }
+        const cacheKey = [
+            "rooms",
+            page,
+            limit,
+            minPrice ?? "any",
+            maxPrice ?? "any",
+            categories?.sort().join(",") ?? "all",
+            amenities?.sort().join(",") ?? "all",
+            checkIn ?? "any",
+            checkOut ?? "any",
+        ].join(":");
         const cached = await this.redis.get(cacheKey);
         if (cached) {
             console.log('first')
             return JSON.parse(cached) as PaginatedResponse<RoomGroupedResponse[]>;
 
         }
-        const [rooms, total] = await this.roomRepo.findAndCount({
-            skip,
-            take: limit
-        })
+        const skip = (page - 1) * limit;
+        query.skip(skip).take(limit);
+
+        const [rooms, total] = await query.getManyAndCount();
         const groupedMap = new Map<string, Room[]>()
         for (const room of rooms) {
             if (!groupedMap.has(room.type)) {
@@ -91,7 +136,8 @@ export class RoomsService {
             data: grouped,
             meta: {
                 totalItem: total,
-                itemCount: grouped.length,
+                itemCount: rooms.length,
+                groupedCount: grouped.length,
                 itemsPerPage: limit,
                 totalPages: Math.ceil(total / limit),
                 currentPage: page,

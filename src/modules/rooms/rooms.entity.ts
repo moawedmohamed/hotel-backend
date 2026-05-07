@@ -8,8 +8,10 @@ import {
     UpdateDateColumn,
     Index,
     ManyToOne,
+    OneToMany,
 } from 'typeorm';
 import { Hotel } from '../hotel/hotel.entity';
+import { Reservation } from '../reservations/reservation.entity';
 
 @Entity('rooms')
 @Index(['hotelId', 'roomNumber'], { unique: true })
@@ -48,9 +50,13 @@ export class Room {
     @Column()
     hotelId!: number;
 
+    @Column({ type: 'jsonb', nullable: true, default: [] })
+    amenities!: string[]
     // @OneToMany(() => Booking, (booking) => booking.room)
     // bookings: Booking[];
 
+    @OneToMany(() => Reservation, (reservation) => reservation.room)
+    reservations!: Reservation[];
     @CreateDateColumn()
     createdAt!: Date;
 

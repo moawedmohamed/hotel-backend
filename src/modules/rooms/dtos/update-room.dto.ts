@@ -36,6 +36,11 @@ export class UpdateRoomDto {
   @IsOptional()
   images?: string[];
 
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  amenities?: string[];
+
   @IsNumber()
   @IsOptional()
   hotelId?: number;

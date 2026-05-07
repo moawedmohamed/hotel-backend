@@ -70,6 +70,6 @@ export class Reservation {
   @Column()
   guestId!: number;
 
-  @Column()
+  @Column({name:"roomId"})
   roomId!: number;
 }

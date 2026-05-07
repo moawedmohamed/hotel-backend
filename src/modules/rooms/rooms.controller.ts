@@ -18,7 +18,7 @@ import { AuthGuard } from '../users/guard/auth.guard';
 import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserEnum } from 'src/utils/enums';
-import { PaginationDto } from './dtos/pagination.dto';
+import { RoomFilterDto } from './dtos/room-filter.dto';
 
 @Controller('api/rooms')
 export class RoomsController {
@@ -33,7 +33,7 @@ export class RoomsController {
 
     @Get()
     @UseGuards(AuthGuard)
-    public async getRooms(@Query() paginationDio: PaginationDto) {
+    public async getRooms(@Query() paginationDio: RoomFilterDto) {
         return this.roomsService.getRooms(paginationDio);
     }
 
