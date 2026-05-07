@@ -1,49 +1,55 @@
 /* eslint-disable prettier/prettier */
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
     IsNumber,
     IsString,
     IsOptional,
+    IsArray,
+    Min,
 } from 'class-validator';
 export class RoomFilterDto {
     @IsOptional()
     @Type(() => Number)
     @IsNumber()
+    page?: number = 1;
+
+    @IsOptional()
+    @Type(() => Number)
+    @IsNumber()
+    limit?: number = 10;
+
+    @IsOptional()
+    @Type(() => Number)
+    @Min(1)
     minPrice?: number;
 
     @IsOptional()
     @Type(() => Number)
-    @IsNumber()
     maxPrice?: number;
 
     @IsOptional()
-    @Type(() => Number)
-    @IsNumber()
-    capacity?: number;
+    @Transform(({ value }: { value: string }) => {
+        if (!value) return undefined;
+        if (Array.isArray(value)) return value;
+        return value.split(',');
+    })
+    @IsArray()
+    categories?: string[];
 
     @IsOptional()
     @IsString()
-    city?: string;
+    checkIn?: string;
 
     @IsOptional()
     @IsString()
-    search?: string;
+    checkOut?: string;
 
     @IsOptional()
-    @Type(() => Number)
-    @IsNumber()
-    page?: number;
-
-    @IsOptional()
-    @Type(() => Number)
-    @IsNumber()
-    limit?: number;
-
-    @IsOptional()
-    @IsString()
-    sortBy?: string;
-
-    @IsOptional()
-    @IsString()
-    order?: 'asc' | 'desc';
+    @Transform(({ value }: { value: string }) => {
+        if (!value) return undefined;
+        if (Array.isArray(value)) return value;
+        return value.split(',');
+    })
+    @IsArray()
+    amenities?: string[];
 }

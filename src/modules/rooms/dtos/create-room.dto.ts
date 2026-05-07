@@ -38,6 +38,12 @@ export class CreateRoomDto {
   @IsString({ each: true })
   images!: string[];
 
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  amenities?: string[];
+
   @IsNumber()
   @IsNotEmpty()
   hotelId!: number;
