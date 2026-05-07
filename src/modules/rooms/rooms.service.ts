@@ -66,10 +66,6 @@ export class RoomsService {
             checkOut,
         } = filterDto;
         const query = this.roomRepo.createQueryBuilder("room");
-        if (minPrice) {
-            query.andWhere("room.price >= :minPrice", { minPrice });
-        }
-
         if (minPrice !== undefined) {
             query.andWhere("room.price >= :minPrice", { minPrice });
         }
@@ -85,6 +81,11 @@ export class RoomsService {
                 AND r."checkOut" >= :checkIn
                 )`, { checkIn, checkOut }
             )
+        }
+        if(categories?.length){
+            query.andWhere(`room.type IN (:...categories)`,{
+                categories,
+            })
         }
         if (amenities?.length) {
             query.andWhere(
