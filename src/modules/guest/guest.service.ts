@@ -36,14 +36,23 @@ export class GuestService {
   /**
    * Create a guest profile (if it does not already exist)
    */
-  public async createProfile(userId: number, body: CreateGuestDto): Promise<Guest> {
-    const existing = await this.guestRepo.findOne({ where: { userId } });
-    if (existing) {
-      Object.assign(existing, body);
-      return this.guestRepo.save(existing);
-    }
-    const guest = this.guestRepo.create({ ...body, userId });
-    return this.guestRepo.save(guest);
+  public async createProfile( body: CreateGuestDto): Promise<Guest> {
+     const existing = await this.guestRepo.findOne({
+    where: {
+      email: body.email,
+    },
+  });
+
+  if (existing) {
+    Object.assign(existing, body);
+
+    return this.guestRepo.save(existing);
+  }
+
+  const guest = this.guestRepo.create(body);
+
+  return this.guestRepo.save(guest);
+}
   }
 
   /**

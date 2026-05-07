@@ -20,7 +20,7 @@ export class Guest {
   @Column({ type: 'varchar', length: 50 })
   fullName!: string;
 
-  @Column({ unique: true })
+  @Column()
   email!: string;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
@@ -41,11 +41,16 @@ export class Guest {
   @UpdateDateColumn({ precision: 6 })
   updatedAt!: Date;
 
-  @OneToOne(() => User, { onDelete: 'CASCADE' })
+  @OneToOne(() => User, {
+  nullable: true,
+  onDelete: 'SET NULL',
+  })
   @JoinColumn()
-  user!: User;
+  user?: User | null;
+
+  @Column({ nullable: true })
+  userId?: number | null;
   @OneToMany(() => Reservation, (reservation) => reservation.guest)
-  reservations!: Reservation[];
-  @Column()
-  userId!: number;
+  @Column({ nullable: true })
+  userId?: number | null;
 }
