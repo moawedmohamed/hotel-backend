@@ -1,6 +1,7 @@
 /* eslint-disable prettier/prettier */
+import { Type } from 'class-transformer';
 import {
-  IsDateString,
+  IsDate,
   IsEmail,
   IsNotEmpty,
   IsOptional,
@@ -37,8 +38,9 @@ export class CreateGuestDto {
   passportNumber?: string;
 
   @IsOptional()
-  @IsDateString()
-  passportExpiry?: string;
+  @Type(() => Date)
+  @IsDate()
+  passportExpiry?: Date;
 
   @IsOptional()
   @IsString()

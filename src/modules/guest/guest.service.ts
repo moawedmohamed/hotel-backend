@@ -11,7 +11,7 @@ export class GuestService {
   constructor(
     @InjectRepository(Guest)
     private readonly guestRepo: Repository<Guest>,
-  ) {}
+  ) { }
 
   /**
    * Get the guest profile associated with a user
@@ -36,34 +36,45 @@ export class GuestService {
   /**
    * Create a guest profile (if it does not already exist)
    */
-  public async createProfile( body: CreateGuestDto): Promise<Guest> {
-     const existing = await this.guestRepo.findOne({
-    where: {
-      email: body.email,
-    },
-  });
+  public async createProfile(body: CreateGuestDto, userId?: number,): Promise<Guest> {
+    const { email } = body;
+    let existing: Guest | null = null
+    if (userId) {
+      existing = await this.guestRepo.findOne({
+        where: { userId },
+      });
+    }
+    if (!existing) {
+      existing = await this.guestRepo.findOne({
+        where: { email },
+      });
+    }
+    if (existing && userId && !existing.userId) {
+      existing.userId = userId;
+    }
+    if (existing) {
+      Object.assign(existing, body);
+      return this.guestRepo.save(existing);
+    }
 
-  if (existing) {
-    Object.assign(existing, body);
-
-    return this.guestRepo.save(existing);
-  }
-
-  const guest = this.guestRepo.create(body);
-
-  return this.guestRepo.save(guest);
-}
+    const guest = this.guestRepo.create(body);
+    return this.guestRepo.save(guest);
   }
 
   /**
    * Update the guest profile
    */
   public async updateProfile(userId: number, body: UpdateGuestDto): Promise<Guest> {
-    let guest = await this.guestRepo.findOne({ where: { userId } });
+    let guest = await this.guestRepo.findOne({
+      where: { userId },
+    });
+
     if (!guest) {
       guest = this.guestRepo.create({ userId });
     }
+
     Object.assign(guest, body);
+
     return this.guestRepo.save(guest);
   }
 
