@@ -113,6 +113,7 @@ export class UserService {
    * @throws BadRequestException - If user is not found.
    */
   public async getProfile(userId: number): Promise<User> {
+    console.log(userId)
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) {
       throw new BadRequestException('user not found');
