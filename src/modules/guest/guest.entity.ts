@@ -20,7 +20,7 @@ export class Guest {
   @Column({ type: 'varchar', length: 50 })
   username!: string;
 
-  @Column()
+  @Column({ type: 'varchar', length: 50, unique: true })
   email!: string;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
@@ -32,6 +32,9 @@ export class Guest {
   @Column({ type: 'varchar', length: 50, nullable: true })
   passportNumber!: string | null;
 
+  @Column({ type: 'date', nullable: true })
+  passportExpiry!: Date | null;
+
   @Column({ type: 'varchar', length: 255, nullable: true })
   address!: string | null;
 
@@ -42,8 +45,8 @@ export class Guest {
   updatedAt!: Date;
 
   @OneToOne(() => User, {
-  nullable: true,
-  onDelete: 'SET NULL',
+    nullable: true,
+    onDelete: 'SET NULL',
   })
   @JoinColumn()
   user?: User | null;
@@ -51,6 +54,5 @@ export class Guest {
   @Column({ nullable: true })
   userId?: number | null;
   @OneToMany(() => Reservation, (reservation) => reservation.guest)
-  @Column({ nullable: true })
-  userId?: number | null;
+  reservations?: Reservation[];
 }

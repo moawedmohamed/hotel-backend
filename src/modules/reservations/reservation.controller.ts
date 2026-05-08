@@ -34,23 +34,20 @@ export class ReservationController {
    * Creates a new reservation for the authenticated user.
    */
   @Post()
-  @UseGuards(AuthGuard)
   public async createReservation(
-    @UserId() userId: number,
     @Body() body: CreateReservationDto,
   ): Promise<Reservation> {
-    return this.reservationService.createReservation(userId, body);
+    return this.reservationService.createReservation(body);
   }
 
   /**
    * Retrieves all reservations of the authenticated user.
    */
   @Get('my-reservations')
-  @UseGuards(AuthGuard)
   public async getMyReservations(
-    @UserId() userId: number,
+    @Body() guestId: number,
   ): Promise<Reservation[]> {
-    return this.reservationService.getMyReservations(userId);
+    return this.reservationService.getMyReservations(guestId);
   }
 
   /**
@@ -70,12 +67,12 @@ export class ReservationController {
    * Retrieves a specific reservation by ID.
    */
   @Get(':id')
-  @UseGuards(AuthGuard)
   public async getReservationById(
     @Param('id', ParseIntPipe) reservationId: number,
-    @UserId() userId: number,
+    @Body() guestId: number,
+
   ): Promise<Reservation> {
-    return this.reservationService.getReservationById(reservationId, userId);
+    return this.reservationService.getReservationById(reservationId, guestId);
   }
 
   /**

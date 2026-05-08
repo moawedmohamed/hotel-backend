@@ -18,21 +18,24 @@ import { Roles } from '../users/decorators/user.role.decorator';
 import { UserId } from '../users/decorators/userId.decorator';
 import { UserEnum } from 'src/utils/enums';
 import { Guest } from './guest.entity';
+import { OptionalAuthGuard } from '../users/guard/optionalAuthGuard.guard';
 
 @Controller('api/guests')
 export class GuestController {
-  constructor(private readonly guestService: GuestService) {}
+  constructor(private readonly guestService: GuestService) { }
 
- 
+
   /**
    * POST /guests/profile
    * Allows the guest to create their profile
    */
+  @UseGuards(OptionalAuthGuard)
   @Post()
   public async createProfile(
+    @UserId() userId: number,
     @Body() body: CreateGuestDto,
   ): Promise<Guest> {
-    return this.guestService.createProfile(userId, body);
+    return this.guestService.createProfile(body, userId);
   }
 
   /**

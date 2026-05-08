@@ -54,10 +54,10 @@ export class Reservation {
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()
-  user!: User;
+  user?: User;
 
-  @Column()
-  userId!: number;
+  @Column({ nullable: true })
+  userId?: number;
 
   @ManyToOne(() => Room, { onDelete: 'CASCADE' })
   @JoinColumn()
@@ -70,6 +70,6 @@ export class Reservation {
   @Column()
   guestId!: number;
 
-  @Column({name:"roomId"})
+  @Column({ name: "roomId" })
   roomId!: number;
 }
