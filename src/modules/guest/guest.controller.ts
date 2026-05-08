@@ -23,24 +23,13 @@ import { Guest } from './guest.entity';
 export class GuestController {
   constructor(private readonly guestService: GuestService) {}
 
-  /**
-   * GET /guests/profile
-   * Allows the guest to view their profile
-   */
-  @Get('profile')
-  @UseGuards(AuthGuard)
-  public async getMyProfile(@UserId() userId: number): Promise<Guest> {
-    return this.guestService.getOrCreateProfile(userId);
-  }
-
+ 
   /**
    * POST /guests/profile
    * Allows the guest to create their profile
    */
-  @Post('profile')
-  @UseGuards(AuthGuard)
+  @Post()
   public async createProfile(
-    @UserId() userId: number,
     @Body() body: CreateGuestDto,
   ): Promise<Guest> {
     return this.guestService.createProfile(userId, body);

@@ -1,6 +1,7 @@
 /* eslint-disable prettier/prettier */
 import {
   IsDateString,
+  IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -9,9 +10,20 @@ import {
 } from 'class-validator';
 
 export class CreateGuestDto {
+
   @IsString()
   @IsNotEmpty()
-  @Matches(/^\+?[0-9]{7,15}$/, { message: 'Invalid phone number format' })
+  @Length(2, 100)
+  fullName!: string;
+
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^\+?[0-9]{7,15}$/, {
+    message: 'Invalid phone number format',
+  })
   phoneNumber!: string;
 
   @IsOptional()
