@@ -18,7 +18,7 @@ export class Guest {
   id!: number;
 
   @Column({ type: 'varchar', length: 50 })
-  fullName!: string;
+  username!: string;
 
   @Column()
   email!: string;

@@ -14,7 +14,7 @@ export class CreateGuestDto {
   @IsString()
   @IsNotEmpty()
   @Length(2, 100)
-  fullName!: string;
+  username!: string;
 
   @IsEmail()
   email!: string;
