@@ -37,9 +37,9 @@ export class ReservationService {
    * @throws BadRequestException if the room is not available or dates are invalid.
    */
   public async createReservation(
-    guestId: number,
     body: CreateReservationDto,
   ): Promise<Reservation> {
+    const guestId = body.guestId;
     const user = await this.guestRepo.findOne({ where: { id: guestId } });
     if (!user) throw new NotFoundException('User not found');
 
@@ -129,14 +129,14 @@ export class ReservationService {
    */
   public async getReservationById(
     reservationId: number,
-    userId: number,
+    guestId: number,
   ): Promise<Reservation> {
     const reservation = await this.reservationRepo.findOne({
       where: { id: reservationId },
       relations: ['room'],
     });
     if (!reservation) throw new NotFoundException('Reservation not found');
-    if (reservation.userId !== userId)
+    if (reservation.guestId !== guestId)
       throw new BadRequestException('You are not authorized to view this reservation');
     return reservation;
   }

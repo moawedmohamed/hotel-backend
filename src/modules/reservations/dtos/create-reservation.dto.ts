@@ -13,6 +13,10 @@ import {
 export class CreateReservationDto {
   @IsInt()
   @IsPositive()
+  guestId!: number;
+
+  @IsInt()
+  @IsPositive()
   roomId!: number;
 
   @Type(() => Date) // التحويل السحري من String إلى Date Object
@@ -21,7 +25,7 @@ export class CreateReservationDto {
   @MinDate(new Date(), { message: 'Check-in date cannot be in the past' }) // أمان إضافي
   checkIn!: Date; // تغير النوع هنا لـ Date
 
-  @Type(() => Date) 
+  @Type(() => Date)
   @IsDate()
   @IsNotEmpty()
   checkOut!: Date; // تغير النوع هنا لـ Date

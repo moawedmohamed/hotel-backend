@@ -27,6 +27,7 @@ export class MailService {
             subject: 'Reservation Confirmed',
             template: './reservation-confirmation',
             context: {
+                reservationId: reservation.reservationId,
                 userName: reservation.userName,
                 roomType: reservation.roomType,
                 checkIn: reservation.checkIn,
