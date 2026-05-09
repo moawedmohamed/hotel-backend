@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { Payment } from "./payment.entity";
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -7,8 +7,8 @@ import { STRIPE_CLIENT } from "../stripe/stripe.module";
 import { ConfigService } from "@nestjs/config";
 import Stripe from 'stripe';
 import { CreateCheckoutSessionDto } from "./dtos/CreateCheckoutSessionDto.dto";
-import { PaymentStatus } from "src/utils/enums";
-import { CreatePaymentIntentDto } from "./dtos/createPaymentIntent.dto";
+import { PaymentStatus, ReservationStatus } from "src/utils/enums";
+import { Reservation } from "src/modules/reservations/reservation.entity";
 
 @Injectable()
 export class PaymentService {
@@ -17,24 +17,41 @@ export class PaymentService {
         @Inject(STRIPE_CLIENT) private readonly stripe: Stripe,
         @InjectRepository(Payment)
         private readonly paymentRepository: Repository<Payment>,
+        @InjectRepository(Reservation)
+        private readonly reservationRepository: Repository<Reservation>,
         private readonly configService: ConfigService,
     ) { }
     public async createCheckoutSession(dto: CreateCheckoutSessionDto) {
         const baseUrl = this.configService.getOrThrow<string>('APP_BASE_URL')
+        const reservation = await this.reservationRepository.findOne({ where: { id: dto.reservationId }, relations: ['guest'] })
+        if (!reservation) {
+            throw new NotFoundException('Reservation not found');
+        }
         const session = await this.stripe.checkout.sessions.create({
             mode: 'payment',
-            line_items: [{ price: dto.priceId, quantity: 1 }],
-            success_url: `${baseUrl}/payments/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${baseUrl}/payments/cancel`,
+            line_items: [
+                {
+                    price_data: {
+                        currency: 'usd',
+                        product_data: {
+                            name: 'Hotel Reservation'
+                        },
+                        unit_amount: Math.round(Number(reservation.totalPrice * 100))
+                    },
+                    quantity: 1
+                }
+            ],
+            success_url: `${baseUrl}/api/payments/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${baseUrl}/api/payments/cancel`,
             metadata: {
-                userId: dto.userId.toString(),
+                guestId: reservation.guestId.toString(),
                 reservationId: dto.reservationId.toString(),
             },
         })
         await this.paymentRepository.save(
             this.paymentRepository.create({
-                userId: dto.userId,
-                reservationId: dto.reservationId,
+                reservation: reservation,
+                amount: reservation.totalPrice,
                 stripeSessionId: session.id,
                 status: PaymentStatus.PENDING,
                 currency: session.currency ?? 'usd',
@@ -43,54 +60,55 @@ export class PaymentService {
         return session;
 
     }
-    public async createPaymentIntent(dto: CreatePaymentIntentDto) {
-        const intent = await this.stripe.paymentIntents.create({
-            amount: dto.amount,
-            currency: dto.currency,
-            automatic_payment_methods: { enabled: true },
-            metadata: { userId: dto.userId.toString() }
-        })
-        await this.paymentRepository.save(
-            this.paymentRepository.create({
-                userId: dto.userId,
-                stripePaymentIntentId: intent.id,
-                status: PaymentStatus.PENDING,
-                currency: intent.currency ?? 'usd',
-                amount: intent.amount ?? 0,
-            })
-        )
-        return intent;
 
-    }
     // * Handle Stripe webhook events to update payment status
     public async handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+
+        const payment = await this.paymentRepository.findOne({
+            where: {
+                stripeSessionId: session.id,
+            }
+        })
+        if (!payment) {
+            this.logger.warn(`Payment not found for session ${session.id}`)
+            return;
+        }
+        if (payment.status === PaymentStatus.COMPLETED) {
+            this.logger.warn(`Payment already completed for session ${session.id}`)
+            return;
+        }
         const paymentIntentId =
             (session as { payment_intent?: string | Stripe.PaymentIntent | null }).payment_intent;
+        payment.status = PaymentStatus.COMPLETED;
+        payment.amount = session.amount_total ?? 0;
+        payment.currency = session.currency ?? 'usd';
+        payment.paidAt = new Date();
+        payment.stripePaymentIntentId =
+            typeof paymentIntentId === 'string'
+                ? paymentIntentId
+                : null;
 
-        await this.paymentRepository.update(
-            { stripeSessionId: session.id },
-            {
-                status: PaymentStatus.COMPLETED,
-                amount: session.amount_total ?? 0,
-                currency: session.currency ?? 'usd',
-                paidAt: new Date(),
-                stripePaymentIntentId: typeof paymentIntentId === 'string' ? paymentIntentId : null,
-            }
-        )
+        await this.paymentRepository.save(payment);
+        await this.reservationRepository.update(
+            { id: payment.reservationId },
+            { status: ReservationStatus.CONFIRMED }
+        );
+        this.logger.log(`Payment completed for session ${session.id}`);
     }
 
-    public async handlePaymentIntentSucceeded(intent: Stripe.PaymentIntent) {
-        const receiptUrl = typeof intent.latest_charge === 'object'
-            ? (intent.latest_charge as Stripe.Charge).receipt_url : null
-        await this.paymentRepository.update(
-            { stripePaymentIntentId: intent.id },
-            {
-                status: PaymentStatus.COMPLETED,
-                receiptUrl: receiptUrl,
-                amount: intent.amount ?? 0,
-                currency: intent.currency ?? 'usd',
-                paidAt: new Date(),
-            }
-        )
+    public async getPaymentStatusBySessionId(sessionId: string) {
+        const payment = await this.paymentRepository.findOne({
+            where: {
+                stripeSessionId: sessionId,
+            },
+        });
+        if (!payment) {
+            throw new NotFoundException('Payment not found');
+        }
+        return {
+            status: payment.status,
+            reservationId: payment.reservationId,
+        };
     }
+
 }

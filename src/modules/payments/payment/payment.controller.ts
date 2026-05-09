@@ -3,35 +3,53 @@ import {
   Body,
   Controller,
   Get,
-  Param,
-  ParseIntPipe,
   Post,
-  UseGuards,
+  Query,
+  Res,
 } from '@nestjs/common';
 import { PaymentService } from './payment.service';
-import { CreatePaymentDto } from '../dtos/create-payment.dto';
-import { RefundPaymentDto } from '../dtos/refund-payment.dto';
-import { AuthGuard } from '../../users/guard/auth.guard';
-import { AuthRoleGard } from '../../users/guard/auth-role.guard';
-import { Roles } from '../../users/decorators/user.role.decorator';
-import { UserId } from '../../users/decorators/userId.decorator';
-import { UserEnum } from 'src/utils/enums';
-import { Payment } from './payment.entity';
 import { CreateCheckoutSessionDto } from './dtos/CreateCheckoutSessionDto.dto';
-import { CreatePaymentIntentDto } from './dtos/createPaymentIntent.dto';
+import { ConfigService } from '@nestjs/config';
+import type { Response } from 'express';
 
-@UseGuards(AuthGuard)
 @Controller('api/payments')
 export class PaymentController {
-  constructor(private readonly paymentService: PaymentService) { }
+  constructor(
+    private readonly paymentService: PaymentService,
+    private readonly configService: ConfigService,
+
+  ) { }
 
   @Post('checkout-session')
   createCheckout(@Body() dto: CreateCheckoutSessionDto) {
     return this.paymentService.createCheckoutSession(dto);
   }
+  @Get('status')
+  getPaymentStatus(@Query('sessionId') sessionId: string) {
+    return this.paymentService.getPaymentStatusBySessionId(sessionId);
+  }
 
-  @Post('payment-intent')
-  createIntent(@Body() dto: CreatePaymentIntentDto) {
-    return this.paymentService.createPaymentIntent(dto);
+
+  @Get('cancel')
+  async handleSuccess(
+    @Query('session_id') sessionId: string,
+    @Res() res: Response,
+  ) {
+    const frontendUrl = this.configService.getOrThrow<string>('APP_BASE_URL');
+    try {
+      const { status, reservationId } = await this.paymentService.getPaymentStatusBySessionId(sessionId);
+      return res.redirect(
+        `${frontendUrl}/payment/success?reservationId=${reservationId}&status=${status}`,
+      );
+    } catch (error) {
+      console.log(error)
+      return res.redirect(`${frontendUrl}/payment/failed`);
+
+    }
+  }
+  @Get('cancel')
+  handleCancel(@Res() res: Response) {
+    const frontendUrl = this.configService.getOrThrow<string>('APP_BASE_URL');
+    return res.redirect(`${frontendUrl}/payment/cancelled`);
   }
 }

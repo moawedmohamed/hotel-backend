@@ -83,7 +83,7 @@ export class ReservationService {
       const savedReservation = await queryRunner.manager.save(reservation);
       const reservationEmailContext: IReservationEmailContext = {
         reservationId: savedReservation.id,
-        userName: user.fullName,
+        userName: user.username,
         roomType: room.type,
         checkIn: savedReservation.checkIn,
         checkOut: savedReservation.checkOut,
