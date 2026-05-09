@@ -24,9 +24,6 @@ export class WebhookController {
             case 'checkout.session.completed':
                 await this.paymentsService.handleCheckoutSessionCompleted(event.data.object)
                 break;
-            case 'payment_intent.succeeded':
-                await this.paymentsService.handlePaymentIntentSucceeded(event.data.object)
-                break;
         }
         return { received: true };
 

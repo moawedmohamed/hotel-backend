@@ -5,11 +5,9 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../../users/users.entity';
 import { Reservation } from '../../reservations/reservation.entity';
 import { PaymentMethod, PaymentStatus } from 'src/utils/enums'
 @Entity({ name: 'payments' })
@@ -30,10 +28,10 @@ export class Payment {
   transactionId!: string | null;
 
   @Column({ type: 'text', nullable: true })
-  receiptUrl!: string | null;
+  receiptUrl?: string | null;
 
   @Column({ type: 'text', nullable: true })
-  notes!: string | null;
+  notes?: string | null;
 
   @Column({ type: 'timestamp', nullable: true })
   paidAt!: Date | null;
@@ -60,17 +58,11 @@ export class Payment {
   @Column({ default: 'usd' })
   currency!: string;
   // Each payment belongs to one reservation
-  @OneToOne(() => Reservation, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Reservation, { onDelete: 'CASCADE' })
   @JoinColumn()
   reservation!: Reservation;
 
   @Column()
   reservationId!: number;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn()
-  user!: User;
-
-  @Column()
-  userId!: number;
 }
