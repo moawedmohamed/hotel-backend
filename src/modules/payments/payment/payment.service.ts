@@ -41,8 +41,8 @@ export class PaymentService {
                     quantity: 1
                 }
             ],
-            success_url: `${baseUrl}/payments/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${baseUrl}/payments/cancel`,
+            success_url: `${baseUrl}/api/payments/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${baseUrl}/api/payments/cancel`,
             metadata: {
                 guestId: reservation.guestId.toString(),
                 reservationId: dto.reservationId.toString(),
@@ -96,5 +96,19 @@ export class PaymentService {
         this.logger.log(`Payment completed for session ${session.id}`);
     }
 
+    public async getPaymentStatusBySessionId(sessionId: string) {
+        const payment = await this.paymentRepository.findOne({
+            where: {
+                stripeSessionId: sessionId,
+            },
+        });
+        if (!payment) {
+            throw new NotFoundException('Payment not found');
+        }
+        return {
+            status: payment.status,
+            reservationId: payment.reservationId,
+        };
+    }
 
 }
