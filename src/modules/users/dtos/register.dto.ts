@@ -19,7 +19,7 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   @Length(2, 150)
-  fullname!: string;
+  username!: string;
 
   @IsEmail()
   @IsNotEmpty()
