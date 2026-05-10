@@ -32,13 +32,11 @@ export class RoomsController {
     }
 
     @Get()
-    @UseGuards(AuthGuard)
     public async getRooms(@Query() paginationDio: RoomFilterDto) {
         return this.roomsService.getRooms(paginationDio);
     }
 
     @Get(':id')
-    @UseGuards(AuthGuard)
     public async getRoom(@Param('id', ParseIntPipe) id: number) {
         return this.roomsService.getRoom(id);
     }
