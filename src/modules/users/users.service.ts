@@ -57,13 +57,17 @@ export class UserService {
 
     const persistedUser = await this.userRepo.findOne({ where: { id: newUser.id } });
     this.logger.debug(
-      `verify-email token persisted=${persistedUser?.emailVerificationToken === token} userId=${newUser.id} dbHost=${process.env.DB_HOST} dbName=${process.env.DB_NAME} tokenPrefix=${token.slice(0, 8)}`,
+      `verify-email token persisted=${persistedUser?.emailVerificationToken === token} 
+      userId=${newUser.id} dbHost=${process.env.DB_HOST} dbName=${process.env.DB_NAME} tokenPrefix=${token.slice(0, 8)}`,
     );
 
     await this.mailService.sendMail({
       to: newUser.email,
+      template: 'verify-email',
       subject: 'Verify your account',
-      text: `Click here: http://localhost:5173/auth/verify-email?token=${token}`,
+      context: {
+        verificationUrl: `http://localhost:5173/auth/verify-email?token=${token}`,
+      }
     });
 
     const payload: JWTPayloadType = {

@@ -30,7 +30,7 @@ export class PaymentController {
   }
 
 
-  @Get('cancel')
+  @Get('success')
   async handleSuccess(
     @Query('session_id') sessionId: string,
     @Res() res: Response,
