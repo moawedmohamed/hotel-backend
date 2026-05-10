@@ -39,7 +39,7 @@ export class UserService {
    * @throws BadRequestException - If a user with the given email already exists.
    */
   public async register(body: RegisterDto): Promise<AuthReturnType> {
-    const { fullname, email, password } = body;
+    const { username, email, password } = body;
 
     const existingUser = await this.userRepo.findOne({ where: { email } });
     if (existingUser) throw new BadRequestException('user is already exist');
@@ -47,7 +47,7 @@ export class UserService {
     const token = crypto.randomBytes(32).toString('hex');
     const hashedPassword = await this.hashPassword(password);
     let newUser = this.userRepo.create({
-      username: fullname,
+      username,
       email,
       password: hashedPassword,
       emailVerificationToken: token,
