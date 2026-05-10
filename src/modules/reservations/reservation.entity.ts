@@ -52,12 +52,12 @@ export class Reservation {
   @UpdateDateColumn({ precision: 6 })
   updatedAt!: Date;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn()
+  @ManyToOne(() => User, {
+    nullable: true,
+    onDelete: 'CASCADE'
+  })
+  @JoinColumn({ name: "userId" })
   user?: User;
-
-  @Column({ nullable: true })
-  userId?: number;
 
   @ManyToOne(() => Room, { onDelete: 'CASCADE' })
   @JoinColumn()
