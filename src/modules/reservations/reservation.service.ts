@@ -110,9 +110,9 @@ export class ReservationService {
    * @param userId - The ID of the authenticated user.
    * @returns Array of reservations with room details.
    */
-  public async getMyReservations(userId: number): Promise<Reservation[]> {
+  public async getMyReservations(guestId: number): Promise<Reservation[]> {
     return this.reservationRepo.find({
-      where: { userId },
+      where: { guestId },
       relations: ['room'],
       order: { createdAt: 'DESC' },
     });
@@ -152,13 +152,13 @@ export class ReservationService {
    */
   public async cancelReservation(
     reservationId: number,
-    userId: number,
+    guestId: number,
   ): Promise<Reservation> {
     const reservation = await this.reservationRepo.findOne({
       where: { id: reservationId },
     });
     if (!reservation) throw new NotFoundException('Reservation not found');
-    if (reservation.userId !== userId)
+    if (reservation.guestId !== guestId)
       throw new BadRequestException('You are not authorized to cancel this reservation');
     if (
       reservation.status === ReservationStatus.CANCELLED ||
