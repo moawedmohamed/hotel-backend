@@ -6,7 +6,7 @@ export const UserId = createParamDecorator(
     (data: any, context: ExecutionContext) => {
         const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
         console.log(request.user)
-        return request.user.id;
+        return request.user?.id;
 
     }
 )

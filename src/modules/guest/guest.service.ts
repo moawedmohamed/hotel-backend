@@ -4,7 +4,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Guest } from './guest.entity';
 import { CreateGuestDto } from './dtos/create-guest.dto';
-import { UpdateGuestDto } from './dtos/update-guest.dto';
 
 @Injectable()
 export class GuestService {
@@ -64,19 +63,19 @@ export class GuestService {
   /**
    * Update the guest profile
    */
-  public async updateProfile(userId: number, body: UpdateGuestDto): Promise<Guest> {
-    let guest = await this.guestRepo.findOne({
-      where: { userId },
-    });
+  // public async updateProfile(userId: number, body: UpdateGuestDto): Promise<Guest> {
+  //   let guest = await this.guestRepo.findOne({
+  //     where: { userId },
+  //   });
 
-    if (!guest) {
-      guest = this.guestRepo.create({ userId });
-    }
+  //   if (!guest) {
+  //     guest = this.guestRepo.create({ userId });
+  //   }
 
-    Object.assign(guest, body);
+  //   Object.assign(guest, body);
 
-    return this.guestRepo.save(guest);
-  }
+  //   return this.guestRepo.save(guest);
+  // }
 
   /**
    * Get a guest by ID (for admin use)
