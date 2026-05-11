@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { ReservationService } from './reservation.service';
 import { CreateReservationDto } from './dtos/create-reservation.dto';
-import { AuthGuard } from '../users/guard/auth.guard';
 import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserId } from '../users/decorators/userId.decorator';
@@ -79,12 +78,11 @@ export class ReservationController {
    * Cancels a reservation.
    */
   @Post(':id/cancel')
-  @UseGuards(AuthGuard)
   public async cancelReservation(
     @Param('id', ParseIntPipe) reservationId: number,
-    @UserId() userId: number,
+    @UserId() guestId: number,
   ): Promise<Reservation> {
-    return this.reservationService.cancelReservation(reservationId, userId);
+    return this.reservationService.cancelReservation(reservationId, guestId);
   }
 
   /**
