@@ -58,7 +58,7 @@ export class Payment {
   @Column({ default: 'usd' })
   currency!: string;
   // Each payment belongs to one reservation
-  @ManyToOne(() => Reservation, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Reservation)
   @JoinColumn()
   reservation!: Reservation;
 

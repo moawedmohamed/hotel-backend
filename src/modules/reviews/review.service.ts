@@ -17,15 +17,16 @@ export class ReviewService {
     const review = this.reviewRepo.create({
       rating: body.rating,
       comment: body.comment ?? null,
-      userId: body.userId,
-      roomId: body.roomId,
+      hotelId: body.hotelId,
+      reservationId: body.reservationId,
+
     });
     return this.reviewRepo.save(review);
   }
 
   public async findAll(): Promise<Review[]> {
     return this.reviewRepo.find({
-      relations: ['user', 'room'],
+      relations: ['reservation', 'hotel'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -33,7 +34,7 @@ export class ReviewService {
   public async findOne(id: number): Promise<Review> {
     const review = await this.reviewRepo.findOne({
       where: { id },
-      relations: ['user', 'room'],
+      relations: ['reservation'],
     });
     if (!review) throw new NotFoundException('Review not found');
     return review;

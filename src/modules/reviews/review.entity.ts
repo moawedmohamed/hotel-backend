@@ -1,15 +1,17 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
+  CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { CURRENT_TIMESTAMP } from 'src/utils/constants';
-import { User } from '../users/users.entity';
-import { Room } from '../rooms/rooms.entity';
-
+import { Hotel } from '../hotel/hotel.entity';
+import { Reservation } from '../reservations/reservation.entity';
+@Index(['reservationId'], { unique: true })
 @Entity({ name: 'reviews' })
 export class Review {
   @PrimaryGeneratedColumn()
@@ -18,30 +20,27 @@ export class Review {
   @Column({ type: 'int' })
   rating!: number;
 
-  @Column({ type: 'text', nullable: true })
-  comment!: string | null;
+  @Column({ type: 'text'})
+  comment!: string ;
 
-  @Column({ type: 'timestamp', default: () => CURRENT_TIMESTAMP as string })
+  @CreateDateColumn({ precision: 6 })
   createdAt!: Date;
 
-  @Column({
-    type: 'timestamp',
-    default: CURRENT_TIMESTAMP as string,
-    onUpdate: CURRENT_TIMESTAMP as string,
-  })
+  @UpdateDateColumn({ precision: 6 })
   updatedAt!: Date;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn()
-  user!: User;
+  @ManyToOne(() => Hotel, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'hotelId' })
+  hotel!: Hotel;
 
   @Column()
-  userId!: number;
+  hotelId!: number;
 
-  @ManyToOne(() => Room, { onDelete: 'CASCADE' })
-  @JoinColumn()
-  room!: Room;
+  @ManyToOne(() => Reservation)
+  @JoinColumn({ name: 'reservationId' })
+  reservation!: Reservation;
 
   @Column()
-  roomId!: number;
+  reservationId!: number;
+
 }

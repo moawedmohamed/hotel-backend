@@ -17,5 +17,9 @@ export class CreateReviewDto {
 
   @IsInt()
   @IsNotEmpty()
-  roomId!: number;
+  reservationId!: number;
+
+  @IsInt()
+  @IsNotEmpty()
+  hotelId!: number;
 }
