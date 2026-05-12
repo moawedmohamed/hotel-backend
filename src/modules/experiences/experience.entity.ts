@@ -1,19 +1,15 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
-  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 import { Hotel } from '../hotel/hotel.entity';
 
 @Entity({ name: 'experiences' })
-export class Experience {
-  @PrimaryGeneratedColumn()
-  id!: number;
+export class Experience extends AppBaseEntity {
 
   @Column({ type: 'varchar', length: 150 })
   title!: string;
@@ -35,12 +31,6 @@ export class Experience {
 
   @Column('json', { nullable: true })
   images!: string[] | null;
-
-  @CreateDateColumn({ precision: 6 })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ precision: 6 })
-  updatedAt!: Date;
 
   @ManyToOne(() => Hotel, { onDelete: 'CASCADE' })
   @JoinColumn()

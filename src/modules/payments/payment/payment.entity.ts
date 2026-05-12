@@ -1,26 +1,24 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
-  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 import { Reservation } from '../../reservations/reservation.entity';
 import { PaymentMethod, PaymentStatus } from 'src/utils/enums'
 @Entity({ name: 'payments' })
-export class Payment {
-  @PrimaryGeneratedColumn()
-  id!: number;
+export class Payment extends AppBaseEntity {
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount!: number;
-
-  @Column({ type: 'enum', enum: PaymentMethod })
-  paymentMethod!: PaymentMethod;
-
+  @Column({
+    type: 'enum',
+    enum: PaymentMethod,
+    nullable: true,
+  })
+  paymentMethod?: PaymentMethod | null;
   @Column({ type: 'enum', enum: PaymentStatus, default: PaymentStatus.PENDING })
   status!: PaymentStatus;
 
@@ -48,12 +46,6 @@ export class Payment {
 
   @Column({ nullable: true })
   stripeEventId?: string;
-
-  @CreateDateColumn({ precision: 6 })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ precision: 6 })
-  updatedAt!: Date;
 
   @Column({ default: 'usd' })
   currency!: string;
