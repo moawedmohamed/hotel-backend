@@ -16,7 +16,7 @@ export class ReviewService {
   public async create(body: CreateReviewDto): Promise<Review> {
     const review = this.reviewRepo.create({
       rating: body.rating,
-      comment: body.comment ?? null,
+      comment: body.comment ,
       hotelId: body.hotelId,
       reservationId: body.reservationId,
 
