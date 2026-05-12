@@ -58,6 +58,10 @@ SMTP_PASSWORD=your_smtp_password
 
 EMAIL_USER=your_email
 EMAIL_PASS=your_email_password
+
+# Payment redirect/callback URLs
+BACKEND_BASE_URL=http://localhost:5000
+FRONTEND_BASE_URL=http://localhost:5173
 ```
 
 ### Running the Application
