@@ -1,14 +1,12 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { ReservationStatus } from 'src/utils/enums';
@@ -17,9 +15,7 @@ import { Guest } from '../guest/guest.entity';
 @Entity({ name: 'reservations' })
 @Index(['checkIn', 'checkOut', 'roomId'])
 @Index(['status'])
-export class Reservation {
-  @PrimaryGeneratedColumn()
-  id!: number;
+export class Reservation extends AppBaseEntity {
 
   @Column({ type: 'date' })
   checkIn!: Date;
@@ -45,12 +41,6 @@ export class Reservation {
 
   @Column({ type: 'timestamp', nullable: true })
   cancelledAt!: Date | null;
-
-  @CreateDateColumn({ precision: 6 })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ precision: 6 })
-  updatedAt!: Date;
 
   @ManyToOne(() => User, {
     nullable: true,

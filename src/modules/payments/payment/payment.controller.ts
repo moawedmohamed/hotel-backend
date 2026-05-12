@@ -35,21 +35,23 @@ export class PaymentController {
     @Query('session_id') sessionId: string,
     @Res() res: Response,
   ) {
-    const frontendUrl = this.configService.getOrThrow<string>('APP_BASE_URL');
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_BASE_URL');
+    const baseUrl = frontendUrl.replace(/\/+$/, '');
     try {
       const { status, reservationId } = await this.paymentService.getPaymentStatusBySessionId(sessionId);
       return res.redirect(
-        `${frontendUrl}/payment/success?reservationId=${reservationId}&status=${status}`,
+        `${baseUrl}/payments/success?session_id=${sessionId}&reservationId=${reservationId}&status=${status}`,
       );
     } catch (error) {
       console.log(error)
-      return res.redirect(`${frontendUrl}/payment/failed`);
+      return res.redirect(`${baseUrl}/payments/failed`);
 
     }
   }
   @Get('cancel')
   handleCancel(@Res() res: Response) {
-    const frontendUrl = this.configService.getOrThrow<string>('APP_BASE_URL');
-    return res.redirect(`${frontendUrl}/payment/cancelled`);
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_BASE_URL');
+    const baseUrl = frontendUrl.replace(/\/+$/, '');
+    return res.redirect(`${baseUrl}/payments/cancel`);
   }
 }

@@ -1,20 +1,20 @@
 /* eslint-disable prettier/prettier */
 export enum UserEnum {
-    ADMIN = 'admin',
-    USER = 'normal_user',
+  ADMIN = 'admin',
+  USER = 'normal_user',
 }
 export enum RoomType {
-    SINGLE = 'single',
-    DOUBLE = 'double',
-    SUITE = 'suite',
+  SINGLE = 'single',
+  DOUBLE = 'double',
+  SUITE = 'suite',
 }
 
 
 export enum ReservationStatus {
-    PENDING = 'pending',
-    CONFIRMED = 'confirmed',
-    CANCELLED = 'cancelled',
-    COMPLETED = 'completed',
+  PENDING = 'pending',
+  CONFIRMED = 'confirmed',
+  CANCELLED = 'cancelled',
+  COMPLETED = 'completed',
 }
 
 export enum PaymentMethod {
@@ -27,4 +27,9 @@ export enum PaymentStatus {
   COMPLETED = 'completed',
   REFUNDED = 'refunded',
   FAILED = 'failed',
+}
+
+export enum ReviewerType {
+  USER = 'USER',
+  GUEST = 'GUEST',
 }

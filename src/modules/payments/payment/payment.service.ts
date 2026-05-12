@@ -22,7 +22,8 @@ export class PaymentService {
         private readonly configService: ConfigService,
     ) { }
     public async createCheckoutSession(dto: CreateCheckoutSessionDto) {
-        const baseUrl = this.configService.getOrThrow<string>('APP_BASE_URL')
+        const backendBaseUrl = this.configService.getOrThrow<string>('BACKEND_BASE_URL')
+        const baseUrl = backendBaseUrl.replace(/\/+$/, '')
         const reservation = await this.reservationRepository.findOne({ where: { id: dto.reservationId }, relations: ['guest'] })
         if (!reservation) {
             throw new NotFoundException('Reservation not found');

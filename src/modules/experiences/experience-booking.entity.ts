@@ -1,13 +1,11 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
-  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 import { User } from '../users/users.entity';
 import { Experience } from './experience.entity';
 
@@ -18,9 +16,7 @@ export enum ExperienceBookingStatus {
 }
 
 @Entity({ name: 'experience_bookings' })
-export class ExperienceBooking {
-  @PrimaryGeneratedColumn()
-  id!: number;
+export class ExperienceBooking extends AppBaseEntity {
 
   @Column({ type: 'date' })
   bookingDate!: Date;
@@ -43,12 +39,6 @@ export class ExperienceBooking {
 
   @Column({ type: 'timestamp', nullable: true })
   cancelledAt!: Date | null;
-  @CreateDateColumn({ precision: 6 })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ precision: 6 })
-  updatedAt!: Date;
-
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn()
   user!: User;
