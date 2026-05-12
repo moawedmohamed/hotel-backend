@@ -5,14 +5,11 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
 import { GuestService } from './guest.service';
 import { CreateGuestDto } from './dtos/create-guest.dto';
-import { UpdateGuestDto } from './dtos/update-guest.dto';
-import { AuthGuard } from '../users/guard/auth.guard';
 import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserId } from '../users/decorators/userId.decorator';
@@ -32,8 +29,8 @@ export class GuestController {
   @UseGuards(OptionalAuthGuard)
   @Post()
   public async createProfile(
-    @UserId() userId: number,
     @Body() body: CreateGuestDto,
+    @UserId() userId?: number,
   ): Promise<Guest> {
     return this.guestService.createProfile(body, userId);
   }
@@ -42,14 +39,14 @@ export class GuestController {
    * PATCH /guests/profile
    * Allows the guest to update their profile
    */
-  @Patch('profile')
-  @UseGuards(AuthGuard)
-  public async updateProfile(
-    @UserId() userId: number,
-    @Body() body: UpdateGuestDto,
-  ): Promise<Guest> {
-    return this.guestService.updateProfile(userId, body);
-  }
+  // @Patch('profile')
+  // @UseGuards(AuthGuard)
+  // public async updateProfile(
+  //   @UserId() userId: number,
+  //   @Body() body: UpdateGuestDto,
+  // ): Promise<Guest> {
+  //   return this.guestService.updateProfile(userId, body);
+  // }
 
   /**
    * GET /guests
