@@ -1,21 +1,17 @@
 /* eslint-disable prettier/prettier */
 import {
   Column,
-  CreateDateColumn,
   Entity,
   JoinColumn,
   OneToMany,
   OneToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn
 } from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 import { User } from '../users/users.entity';
 import { Reservation } from '../reservations/reservation.entity';
 
 @Entity({ name: 'guests' })
-export class Guest {
-  @PrimaryGeneratedColumn()
-  id!: number;
+export class Guest extends AppBaseEntity {
 
   @Column({ type: 'varchar', length: 50 })
   username!: string;
@@ -37,12 +33,6 @@ export class Guest {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   address!: string | null;
-
-  @CreateDateColumn({ precision: 6 })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ precision: 6 })
-  updatedAt!: Date;
 
   @OneToOne(() => User, {
     nullable: true,
