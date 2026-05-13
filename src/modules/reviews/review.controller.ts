@@ -19,7 +19,7 @@ import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserEnum } from 'src/utils/enums';
 
-@Controller('reviews')
+@Controller('api/reviews')
 export class ReviewController {
   constructor(private readonly reviewService: ReviewService) { }
 
