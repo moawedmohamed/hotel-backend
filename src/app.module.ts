@@ -19,6 +19,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthRoleGard } from './modules/users/guard/auth-role.guard';
 import { StripeModule } from './modules/payments/stripe/stripe.module';
 import { WebhookModule } from './modules/payments/webhook/webhook.module';
+import { ReviewModule } from './modules/reviews/review.module';
 
 @Module({
   imports: [
@@ -33,7 +34,7 @@ import { WebhookModule } from './modules/payments/webhook/webhook.module';
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: true,
       logging: true
     }),
     BullModule.forRootAsync({
@@ -71,6 +72,7 @@ import { WebhookModule } from './modules/payments/webhook/webhook.module';
     PaymentModule,
     AdminModule,
     ExperienceModule,
+    ReviewModule
   ],
   controllers: [],
   providers: [
