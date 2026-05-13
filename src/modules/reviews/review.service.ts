@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Review } from './review.entity';
@@ -14,9 +14,16 @@ export class ReviewService {
   ) { }
 
   public async create(body: CreateReviewDto): Promise<Review> {
+    const existing = await this.reviewRepo.findOne({
+      where: { reservationId: 13 },
+    });
+
+    if (existing) {
+      throw new BadRequestException('Review already exists for this reservation');
+    }
     const review = this.reviewRepo.create({
       rating: body.rating,
-      comment: body.comment ,
+      comment: body.comment,
       hotelId: body.hotelId,
       reservationId: body.reservationId,
 
