@@ -34,7 +34,7 @@ import { ReviewModule } from './modules/reviews/review.module';
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: true,
       logging: true
     }),
     BullModule.forRootAsync({

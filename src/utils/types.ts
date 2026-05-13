@@ -77,7 +77,21 @@ export interface PaginationMeta {
     totalPages: number;
     currentPage: number;
 }
-export interface PaginatedResponse<T>{
+export interface PaginatedResponse<T> {
     data: T;
     meta: PaginationMeta;
+}
+
+export interface PageResult<T> {
+    data: T[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}
+
+export interface ReportsResult {
+    revenueByMonth: { month: string; revenue: number }[];
+    topBookedRooms: { roomId: number; title: string; totalBookings: number }[];
+    reservationsByStatus: { status: string; count: number }[];
 }

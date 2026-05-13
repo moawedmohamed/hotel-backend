@@ -9,8 +9,8 @@ import { Reservation } from '../reservations/reservation.entity';
 import { Payment } from '../payments/payment/payment.entity';
 import { ManageRoomDto } from './dtos/manage-room.dto';
 import { CheckInOutDto } from './dtos/checkin-checkout.dto';
-import { PaymentStatus, ReservationStatus } from 'src/utils/enums';
-import { DashboardStats } from 'src/utils/types';
+import { PaymentStatus, ReportRange, ReservationStatus } from 'src/utils/enums';
+import { DashboardStats, PageResult, ReportsResult } from 'src/utils/types';
 
 @Injectable()
 export class AdminService {
@@ -25,7 +25,7 @@ export class AdminService {
     private readonly reservationRepo: Repository<Reservation>,
     @InjectRepository(Payment)
     private readonly paymentRepo: Repository<Payment>,
-  ) {}
+  ) { }
 
   private isReservationStatus(value: unknown): value is ReservationStatus {
     return Object.values(ReservationStatus).includes(value as ReservationStatus);
@@ -33,7 +33,7 @@ export class AdminService {
 
   // ============================================
   // Dashboard Stats
-  // ============================================ const status: unknown = body.st
+  // ============================================
 
   /**
    * Returns overall dashboard statistics including revenue,
@@ -74,10 +74,13 @@ export class AdminService {
       .createQueryBuilder('p')
       .select('SUM(p.amount)', 'total')
       .where('p.status = :status', { status: PaymentStatus.COMPLETED })
-      .andWhere('MONTH(p.paidAt) = :month AND YEAR(p.paidAt) = :year', {
-        month: now.getMonth() + 1,
-        year: now.getFullYear(),
-      })
+      .andWhere(
+        'EXTRACT(MONTH FROM p.paidAt) = :month AND EXTRACT(YEAR FROM p.paidAt) = :year',
+        {
+          month: now.getMonth() + 1,
+          year: now.getFullYear(),
+        },
+      )
       .getRawOne<{ total: string }>();
     const monthlyRevenue = parseFloat(monthlyResult?.total ?? '0');
 
@@ -167,6 +170,8 @@ export class AdminService {
     reservation.status = status;
     if (status === ReservationStatus.CANCELLED) {
       reservation.cancelledAt = new Date();
+    } else {
+      reservation.cancelledAt = null;
     }
     return this.reservationRepo.save(reservation);
   }
@@ -175,11 +180,28 @@ export class AdminService {
    * Retrieves all reservations with user and room details.
    * @returns Array of all reservations.
    */
-  public async getAllReservations(): Promise<Reservation[]> {
-    return this.reservationRepo.find({
-      relations: ['user', 'room'],
+  public async getAllReservations(
+    page: number,
+    limit: number,
+  ): Promise<PageResult<Reservation>> {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.max(1, limit);
+    const skip = (safePage - 1) * safeLimit;
+
+    const [reservations, total] = await this.reservationRepo.findAndCount({
+      relations: ['guest', 'room'],
       order: { createdAt: 'DESC' },
+      skip,
+      take: safeLimit,
     });
+
+    return {
+      data: reservations,
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: Math.ceil(total / safeLimit),
+    };
   }
 
   // ============================================
@@ -190,18 +212,32 @@ export class AdminService {
    * Generates an analytics report including revenue by month,
    * top booked rooms, and reservation trends.
    */
-  public async getReports(): Promise<{
-    revenueByMonth: { month: string; revenue: number }[];
-    topBookedRooms: { roomId: number; title: string; totalBookings: number }[];
-    reservationsByStatus: { status: string; count: number }[];
-  }> {
-    // Revenue by month (last 6 months)
+  public async getReports(range: ReportRange): Promise<ReportsResult> {
+    const now = new Date();
+    const startDate = new Date();
+
+    switch (range) {
+      case ReportRange.WEEK:
+        startDate.setDate(now.getDate() - 7);
+        break;
+
+      case ReportRange.MONTH:
+        startDate.setMonth(now.getMonth() - 1);
+        break;
+
+      case ReportRange.YEAR:
+        startDate.setFullYear(now.getFullYear() - 1);
+        break;
+    }
+    const revenueGroupFormat = range === ReportRange.WEEK ? 'YYYY-MM-DD' : 'YYYY-MM';
+
+    // Revenue by period
     const revenueByMonth = await this.paymentRepo
       .createQueryBuilder('p')
-      .select("DATE_FORMAT(p.paidAt, '%Y-%m')", 'month')
+      .select(`TO_CHAR(p.paidAt, '${revenueGroupFormat}')`, 'month')
       .addSelect('SUM(p.amount)', 'revenue')
       .where('p.status = :status', { status: PaymentStatus.COMPLETED })
-      .andWhere("p.paidAt >= DATE_SUB(NOW(), INTERVAL 6 MONTH)")
+      .andWhere('p.paidAt >= :startDate', { startDate })
       .groupBy('month')
       .orderBy('month', 'ASC')
       .getRawMany<{ month: string; revenue: string }>();
@@ -214,6 +250,7 @@ export class AdminService {
       .addSelect('COUNT(r.id)', 'totalBookings')
       .leftJoin('r.room', 'room')
       .where('r.status != :cancelled', { cancelled: ReservationStatus.CANCELLED })
+      .andWhere('r.createdAt >= :startDate', { startDate })
       .groupBy('r.roomId')
       .addGroupBy('room.title')
       .orderBy('totalBookings', 'DESC')
@@ -225,6 +262,7 @@ export class AdminService {
       .createQueryBuilder('r')
       .select('r.status', 'status')
       .addSelect('COUNT(r.id)', 'count')
+      .where('r.createdAt >= :startDate', { startDate })
       .groupBy('r.status')
       .getRawMany<{ status: string; count: string }>();
 
@@ -236,11 +274,11 @@ export class AdminService {
       topBookedRooms: topBookedRooms.map((r) => ({
         roomId: r.roomId,
         title: r.title,
-        totalBookings: parseInt(r.totalBookings as unknown as string),
+        totalBookings: Number(r.totalBookings),
       })),
       reservationsByStatus: reservationsByStatus.map((r) => ({
         status: r.status,
-        count: parseInt(r.count as unknown as string),
+        count: Number(r.count),
       })),
     };
   }

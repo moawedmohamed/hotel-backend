@@ -33,3 +33,9 @@ export enum ReviewerType {
   USER = 'USER',
   GUEST = 'GUEST',
 }
+
+export enum ReportRange {
+  WEEK = 'week',
+  MONTH = 'month',
+  YEAR = 'year',
+}

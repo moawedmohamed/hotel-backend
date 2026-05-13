@@ -7,6 +7,7 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { AdminService } from './admin.service';
@@ -15,12 +16,13 @@ import { CheckInOutDto } from './dtos/checkin-checkout.dto';
 import { AuthRoleGard } from '../users/guard/auth-role.guard';
 import { Roles } from '../users/decorators/user.role.decorator';
 import { UserEnum } from 'src/utils/enums';
+import { ReportQueryDto } from './dtos/reportQuery.dto';
 
 @Controller('api/admin')
 @Roles(UserEnum.ADMIN)
 @UseGuards(AuthRoleGard)
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(private readonly adminService: AdminService) { }
 
   // ============================================
   // Dashboard Stats
@@ -75,8 +77,14 @@ export class AdminController {
    * Retrieves all reservations.
    */
   @Get('reservations')
-  public async getAllReservations() {
-    return this.adminService.getAllReservations();
+  public async getAllReservations(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return this.adminService.getAllReservations(
+      Number(page),
+      Number(limit),
+    );
   }
 
   /**
@@ -98,7 +106,9 @@ export class AdminController {
    * Generates analytics reports.
    */
   @Get('reports')
-  public async getReports() {
-    return this.adminService.getReports();
+  public async getReports(
+    @Query() query: ReportQueryDto,
+  ) {
+    return this.adminService.getReports(query.range);
   }
 }
