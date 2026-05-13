@@ -39,7 +39,6 @@ export class ReviewController {
   }
 
   @Patch(':id')
-  @UseGuards(AuthGuard)
   public async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateReviewDto,
