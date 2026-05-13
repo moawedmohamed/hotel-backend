@@ -9,11 +9,7 @@ export class CreateReviewDto {
 
   @IsOptional()
   @IsString()
-  comment?: string;
-
-  @IsInt()
-  @IsNotEmpty()
-  userId!: number;
+  comment!: string;
 
   @IsInt()
   @IsNotEmpty()
