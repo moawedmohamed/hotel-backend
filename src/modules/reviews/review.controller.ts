@@ -24,7 +24,6 @@ export class ReviewController {
   constructor(private readonly reviewService: ReviewService) { }
 
   @Post()
-  @UseGuards(AuthGuard)
   public async create(@Body() body: CreateReviewDto): Promise<Review> {
     return this.reviewService.create(body);
   }
