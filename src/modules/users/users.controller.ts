@@ -1,5 +1,15 @@
 /* eslint-disable prettier/prettier */
-import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    Param,
+    ParseIntPipe,
+    Post,
+    Query,
+    UseGuards,
+} from "@nestjs/common";
 import { UserService } from "./users.service";
 import { LoginDto } from "./dtos/login.dto";
 import { AuthReturnType } from "src/utils/types";
@@ -9,6 +19,9 @@ import { User } from "./users.entity";
 import { AuthGuard } from "./guard/auth.guard";
 import { CurrentUserDecorator } from "./decorators/users.decorator";
 import { Throttle } from '@nestjs/throttler';
+import { Roles } from "./decorators/user.role.decorator";
+import { AuthRoleGard } from "./guard/auth-role.guard";
+import { UserEnum } from "src/utils/enums";
 @Controller('api/users')
 export class UserController {
 
@@ -20,6 +33,20 @@ export class UserController {
     @Get()
     getHello() {
         return 'OK';
+    }
+
+    @Get('admin')
+    @Roles(UserEnum.ADMIN)
+    @UseGuards(AuthRoleGard)
+    public async getAllUsers(): Promise<User[]> {
+        return this.userService.getAllUsers();
+    }
+
+    @Delete('admin/:id')
+    @Roles(UserEnum.ADMIN)
+    @UseGuards(AuthRoleGard)
+    public async deleteUser(@Param('id', ParseIntPipe) userId: number) {
+        return this.userService.deleteUser(userId);
     }
     @Post('/register')
     public async register(@Body() body: RegisterDto): Promise<AuthReturnType> {

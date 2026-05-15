@@ -11,10 +11,11 @@ import { Hotel } from '../hotel/hotel.entity';
 import { Reservation } from '../reservations/reservation.entity';
 import { Payment } from '../payments/payment/payment.entity';
 import { UsersModule } from '../users/users.module';
+import { Guest } from '../guest/guest.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Room, Hotel, Reservation, Payment]),
+    TypeOrmModule.forFeature([User, Room, Hotel, Reservation, Payment, Guest]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -27,4 +28,4 @@ import { UsersModule } from '../users/users.module';
   controllers: [AdminController],
   providers: [AdminService],
 })
-export class AdminModule {}
+export class AdminModule { }
