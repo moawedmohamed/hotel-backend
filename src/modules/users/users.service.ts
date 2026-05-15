@@ -126,6 +126,24 @@ export class UserService {
   }
 
   /**
+   * Retrieves all users (admin only).
+   */
+  public async getAllUsers(): Promise<User[]> {
+    return this.userRepo.find({ order: { createdAt: 'DESC' } });
+  }
+
+  /**
+   * Deletes a user by ID (admin only).
+   */
+  public async deleteUser(userId: number): Promise<{ message: string }> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('user not found');
+    await this.userRepo.remove(user);
+    await this.redis.del(`refresh_token:${user.id}`);
+    return { message: 'User deleted successfully' };
+  }
+
+  /**
    * Logs out a user by removing their refresh token from Redis.
    * @param userId - The ID of the user to log out.
    */

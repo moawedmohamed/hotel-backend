@@ -98,6 +98,51 @@ export class AdminController {
     return this.adminService.updateReservationStatus(reservationId, body);
   }
 
+  /**
+   * Deletes a reservation by ID.
+   */
+  @Delete('reservations/:id')
+  public async deleteReservation(
+    @Param('id', ParseIntPipe) reservationId: number,
+  ) {
+    return this.adminService.deleteReservation(reservationId);
+  }
+
+  // ============================================
+  // Guests Control
+  // ============================================
+
+  /**
+   * Deletes a guest by ID.
+   */
+  @Delete('guests/:id')
+  public async deleteGuest(@Param('id', ParseIntPipe) guestId: number) {
+    return this.adminService.deleteGuest(guestId);
+  }
+
+  // ============================================
+  // Payments
+  // ============================================
+
+  /**
+   * Retrieves all payments.
+   */
+  @Get('payments')
+  public async getAllPayments(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return this.adminService.getAllPayments(Number(page), Number(limit));
+  }
+
+  /**
+   * Deletes a payment by ID.
+   */
+  @Delete('payments/:id')
+  public async deletePayment(@Param('id', ParseIntPipe) paymentId: number) {
+    return this.adminService.deletePayment(paymentId);
+  }
+
   // ============================================
   // Reports
   // ============================================

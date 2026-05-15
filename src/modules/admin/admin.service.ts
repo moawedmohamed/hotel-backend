@@ -7,6 +7,7 @@ import { Room } from '../rooms/rooms.entity';
 import { Hotel } from '../hotel/hotel.entity';
 import { Reservation } from '../reservations/reservation.entity';
 import { Payment } from '../payments/payment/payment.entity';
+import { Guest } from '../guest/guest.entity';
 import { ManageRoomDto } from './dtos/manage-room.dto';
 import { CheckInOutDto } from './dtos/checkin-checkout.dto';
 import { PaymentStatus, ReportRange, ReservationStatus } from 'src/utils/enums';
@@ -25,6 +26,8 @@ export class AdminService {
     private readonly reservationRepo: Repository<Reservation>,
     @InjectRepository(Payment)
     private readonly paymentRepo: Repository<Payment>,
+    @InjectRepository(Guest)
+    private readonly guestRepo: Repository<Guest>,
   ) { }
 
   private isReservationStatus(value: unknown): value is ReservationStatus {
@@ -202,6 +205,80 @@ export class AdminService {
       limit: safeLimit,
       totalPages: Math.ceil(total / safeLimit),
     };
+  }
+
+  // ============================================
+  // Payments
+  // ============================================
+
+  /**
+   * Retrieves all payments with reservation details.
+   */
+  public async getAllPayments(
+    page: number,
+    limit: number,
+  ): Promise<PageResult<Payment>> {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.max(1, limit);
+    const skip = (safePage - 1) * safeLimit;
+
+    const [payments, total] = await this.paymentRepo.findAndCount({
+      relations: ['reservation'],
+      order: { createdAt: 'DESC' },
+      skip,
+      take: safeLimit,
+    });
+
+    return {
+      data: payments,
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: Math.ceil(total / safeLimit),
+    };
+  }
+
+  /**
+   * Deletes a payment by ID.
+   */
+  public async deletePayment(paymentId: number): Promise<{ message: string }> {
+    const payment = await this.paymentRepo.findOne({ where: { id: paymentId } });
+    if (!payment) throw new NotFoundException('Payment not found');
+    await this.paymentRepo.remove(payment);
+    return { message: 'Payment deleted successfully' };
+  }
+
+  // ============================================
+  // Guests
+  // ============================================
+
+  /**
+   * Deletes a guest by ID (removes related reservations first).
+   */
+  public async deleteGuest(guestId: number): Promise<{ message: string }> {
+    const guest = await this.guestRepo.findOne({ where: { id: guestId } });
+    if (!guest) throw new NotFoundException('Guest not found');
+    await this.reservationRepo.delete({ guestId });
+    await this.guestRepo.remove(guest);
+    return { message: 'Guest deleted successfully' };
+  }
+
+  // ============================================
+  // Reservations
+  // ============================================
+
+  /**
+   * Deletes a reservation by ID.
+   */
+  public async deleteReservation(
+    reservationId: number,
+  ): Promise<{ message: string }> {
+    const reservation = await this.reservationRepo.findOne({
+      where: { id: reservationId },
+    });
+    if (!reservation) throw new NotFoundException('Reservation not found');
+    await this.reservationRepo.remove(reservation);
+    return { message: 'Reservation deleted successfully' };
   }
 
   // ============================================
