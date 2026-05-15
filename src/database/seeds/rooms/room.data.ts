@@ -24,7 +24,7 @@ const getRandomAmenities = () => {
 export const roomsSeed: CreateRoomDto[] = [
     {
         title: 'Deluxe Sea View Room',
-        price: '120',
+        price: 120,
         capacity: 2,
         roomNumber: 101,
         hotelId: 1,
@@ -38,7 +38,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Family Suite',
-        price: "70",
+        price: 70,
         capacity: 4,
         roomNumber: 202,
         hotelId: 1,
@@ -52,7 +52,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Standard Room',
-        price: '80',
+        price: 80,
         capacity: 2,
         roomNumber: 103,
         hotelId: 1,
@@ -66,7 +66,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Luxury King Room',
-        price: '120',
+        price: 120,
         capacity: 2,
         roomNumber: 404,
         hotelId: 1,
@@ -80,7 +80,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Single Budget Room',
-        price: '60',
+        price: 60,
         capacity: 1,
         roomNumber: 105,
         hotelId: 1,
@@ -94,7 +94,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Twin Room',
-        price: '120',
+        price: 120,
         capacity: 2,
         roomNumber: 106,
         hotelId: 1,
@@ -108,7 +108,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Executive Suite',
-        price: '90',
+        price: 90,
         capacity: 3,
         roomNumber: 701,
         hotelId: 1,
@@ -122,7 +122,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Garden View Room',
-        price: '70',
+        price: 70,
         capacity: 2,
         roomNumber: 108,
         hotelId: 1,
@@ -136,7 +136,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Penthouse Suite',
-        price: '500',
+        price: 500,
         capacity: 5,
         roomNumber: 901,
         hotelId: 1,
@@ -150,7 +150,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Economy Room',
-        price: '400',
+        price: 400,
         capacity: 2,
         roomNumber: 110,
         hotelId: 1,
@@ -164,7 +164,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Modern Warm Minimalist Room',
-        price: '120',
+        price: 120,
         capacity: 2,
         roomNumber: 201,
         hotelId: 1,
@@ -178,7 +178,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Luxury Hotel Suite Bedroom',
-        price: '500',
+        price: 500,
         capacity: 3,
         roomNumber: 208,
         hotelId: 1,
@@ -192,7 +192,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Standard Double Room',
-        price: '90',
+        price: 90,
         capacity: 2,
         roomNumber: 203,
         hotelId: 1,
@@ -206,7 +206,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Budget Single Room',
-        price: '60',
+        price: 60,
         capacity: 1,
         roomNumber: 204,
         hotelId: 1,
@@ -220,7 +220,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Budget Single Room',
-        price: '60',
+        price: 60,
         capacity: 1,
         roomNumber: 209,
         hotelId: 1,
@@ -234,7 +234,7 @@ export const roomsSeed: CreateRoomDto[] = [
     },
     {
         title: 'Modern Interior Room',
-        price: '100',
+        price: 100,
         capacity: 2,
         roomNumber: 206,
         hotelId: 1,

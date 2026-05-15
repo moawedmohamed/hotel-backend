@@ -69,7 +69,7 @@ export class ReservationService {
 
       const numberOfNights = differenceInCalendarDays(checkOut, checkIn);
       const finalNights = numberOfNights === 0 ? 1 : numberOfNights
-      const totalPrice = finalNights * parseFloat(room.price);
+      const totalPrice = finalNights * (room.price);
 
       const reservation = queryRunner.manager.create(Reservation, {
         guestId,

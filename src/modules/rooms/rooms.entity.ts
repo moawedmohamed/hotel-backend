@@ -25,8 +25,16 @@ export class Room {
     @Column({ type: 'text', nullable: true })
     description?: string;
 
-    @Column({ type: 'decimal', precision: 10, scale: 2 })
-    price!: string;
+    @Column({
+        type: 'decimal',
+        precision: 10,
+        scale: 2,
+        transformer: {
+            to: (value: number) => value,
+            from: (value: string) => Number(value),
+        },
+    })
+    price!: number;
 
     @Column()
     capacity!: number;
