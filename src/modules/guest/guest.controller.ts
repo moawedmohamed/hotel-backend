@@ -16,7 +16,20 @@ import { UserId } from '../users/decorators/userId.decorator';
 import { UserEnum } from 'src/utils/enums';
 import { Guest } from './guest.entity';
 import { OptionalAuthGuard } from '../users/guard/optionalAuthGuard.guard';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { GuestResponseDto } from './dtos/guest-response.dto';
 
+@ApiTags('Guests')
 @Controller('api/guests')
 export class GuestController {
   constructor(private readonly guestService: GuestService) { }
@@ -28,6 +41,9 @@ export class GuestController {
    */
   @UseGuards(OptionalAuthGuard)
   @Post()
+  @ApiOperation({ summary: 'Create guest profile', description: 'Creates a guest profile. Supports optional authentication to link to a user account.' })
+  @ApiCreatedResponse({ description: 'Guest profile created.', type: GuestResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid input.' })
   public async createProfile(
     @Body() body: CreateGuestDto,
     @UserId() userId?: number,
@@ -35,37 +51,26 @@ export class GuestController {
     return this.guestService.createProfile(body, userId);
   }
 
-  /**
-   * PATCH /guests/profile
-   * Allows the guest to update their profile
-   */
-  // @Patch('profile')
-  // @UseGuards(AuthGuard)
-  // public async updateProfile(
-  //   @UserId() userId: number,
-  //   @Body() body: UpdateGuestDto,
-  // ): Promise<Guest> {
-  //   return this.guestService.updateProfile(userId, body);
-  // }
-
-  /**
-   * GET /guests
-   * Retrieve all guests (admin only)
-   */
   @Get()
   @Roles(UserEnum.ADMIN)
   @UseGuards(AuthRoleGard)
+  @ApiOperation({ summary: 'List all guests (admin)', description: 'Returns all guest profiles. Admin only.' })
+  @ApiBearerAuth()
+  @ApiOkResponse({ description: 'Guests retrieved.', type: [GuestResponseDto] })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized.' })
   public async getAllGuests(): Promise<Guest[]> {
     return this.guestService.getAllGuests();
   }
 
-  /**
-   * GET /guests/:id
-   * Retrieve a specific guest by ID (admin only)
-   */
   @Get(':id')
   @Roles(UserEnum.ADMIN)
   @UseGuards(AuthRoleGard)
+  @ApiOperation({ summary: 'Get guest by ID (admin)', description: 'Returns a specific guest profile. Admin only.' })
+  @ApiParam({ name: 'id', type: Number, description: 'Guest ID.' })
+  @ApiBearerAuth()
+  @ApiOkResponse({ description: 'Guest retrieved.', type: GuestResponseDto })
+  @ApiNotFoundResponse({ description: 'Guest not found.' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized.' })
   public async getGuestById(
     @Param('id', ParseIntPipe) guestId: number,
   ): Promise<Guest> {
