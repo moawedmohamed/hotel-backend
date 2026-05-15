@@ -1,4 +1,5 @@
 /* eslint-disable prettier/prettier */
+import { Type } from 'class-transformer';
 import {
   IsNumber,
   IsString,
@@ -19,10 +20,11 @@ export class CreateRoomDto {
   @IsOptional()
   description?: string;
 
+  @Type(() => Number)
   @IsNumber()
   @IsNotEmpty()
   @Min(0)
-  price!: string;
+  price!: number;
 
   @IsNumber()
   @IsNotEmpty()

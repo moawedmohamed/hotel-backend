@@ -12,6 +12,7 @@ import { Reservation } from '../reservations/reservation.entity';
 import { Payment } from '../payments/payment/payment.entity';
 import { UsersModule } from '../users/users.module';
 import { Guest } from '../guest/guest.entity';
+import { RedisModule } from 'src/redis/redis.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { Guest } from '../guest/guest.entity';
       }),
     }),
     UsersModule,
+    RedisModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],

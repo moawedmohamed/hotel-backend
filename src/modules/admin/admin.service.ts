@@ -1,7 +1,8 @@
 /* eslint-disable prettier/prettier */
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import Redis from 'ioredis';
 import { User } from '../users/users.entity';
 import { Room } from '../rooms/rooms.entity';
 import { Hotel } from '../hotel/hotel.entity';
@@ -28,10 +29,19 @@ export class AdminService {
     private readonly paymentRepo: Repository<Payment>,
     @InjectRepository(Guest)
     private readonly guestRepo: Repository<Guest>,
+    @Inject('REDIS_CLIENT')
+    private readonly redis: Redis,
   ) { }
 
   private isReservationStatus(value: unknown): value is ReservationStatus {
     return Object.values(ReservationStatus).includes(value as ReservationStatus);
+  }
+
+  private async clearRoomsCache() {
+    const keys = await this.redis.keys('rooms:*');
+    if (keys.length > 0) {
+      await this.redis.del(keys);
+    }
   }
 
   // ============================================
@@ -117,7 +127,9 @@ export class AdminService {
     const room = await this.roomRepo.findOne({ where: { id: roomId } });
     if (!room) throw new NotFoundException('Room not found');
     Object.assign(room, body);
-    return this.roomRepo.save(room);
+    const saved = await this.roomRepo.save(room);
+    await this.clearRoomsCache();
+    return saved;
   }
 
   /**
@@ -129,6 +141,7 @@ export class AdminService {
     const room = await this.roomRepo.findOne({ where: { id: roomId } });
     if (!room) throw new NotFoundException('Room not found');
     await this.roomRepo.remove(room);
+    await this.clearRoomsCache();
     return { message: 'Room deleted successfully' };
   }
 
@@ -142,7 +155,9 @@ export class AdminService {
     const room = await this.roomRepo.findOne({ where: { id: roomId } });
     if (!room) throw new NotFoundException('Room not found');
     room.isAvailable = !room.isAvailable;
-    return this.roomRepo.save(room);
+    const saved = await this.roomRepo.save(room);
+    await this.clearRoomsCache();
+    return saved;
   }
 
   // ============================================

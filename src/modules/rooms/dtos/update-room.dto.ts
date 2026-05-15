@@ -1,4 +1,5 @@
 /* eslint-disable prettier/prettier */
+import { Type } from 'class-transformer';
 import {
   IsNumber,
   IsString,
@@ -6,6 +7,7 @@ import {
   IsArray,
   IsOptional,
   Min,
+  IsNotEmpty,
 } from 'class-validator';
 
 export class UpdateRoomDto {
@@ -21,10 +23,11 @@ export class UpdateRoomDto {
   @IsOptional()
   description?: string;
 
+  @Type(() => Number)
   @IsNumber()
-  @IsOptional()
+  @IsNotEmpty()
   @Min(0)
-  price?: number;
+  price!: number;
 
   @IsNumber()
   @IsOptional()
