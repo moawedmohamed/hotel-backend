@@ -18,7 +18,9 @@ import { UserId } from '../users/decorators/userId.decorator';
 import { UserEnum } from 'src/utils/enums';
 import { Experience } from './experience.entity';
 import { ExperienceBooking } from './experience-booking.entity';
+import { ApiExcludeController } from '@nestjs/swagger';
 
+@ApiExcludeController()
 @Controller('api/experiences')
 export class ExperienceController {
   constructor(private readonly experienceService: ExperienceService) {}
