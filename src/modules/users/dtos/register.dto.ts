@@ -1,5 +1,6 @@
 /* eslint-disable prettier/prettier */
 // register.dto.ts
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsNotEmpty,
@@ -16,16 +17,19 @@ import {
  * @property password - User's password (min 8 chars, must contain uppercase, lowercase, and number/special char)
  */
 export class RegisterDto {
+  @ApiProperty({ description: 'Display name for the user.', example: 'Sara Johnson' })
   @IsString()
   @IsNotEmpty()
   @Length(2, 150)
   username!: string;
 
+  @ApiProperty({ description: 'User email address.', example: 'sara@example.com' })
   @IsEmail()
   @IsNotEmpty()
   @Length(5, 150)
   email!: string;
 
+  @ApiProperty({ description: 'Strong password.', example: 'P@ssw0rd123' })
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
