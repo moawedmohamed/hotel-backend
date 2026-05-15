@@ -253,7 +253,7 @@ export class AdminService {
       .andWhere('r.createdAt >= :startDate', { startDate })
       .groupBy('r.roomId')
       .addGroupBy('room.title')
-      .orderBy('totalBookings', 'DESC')
+      .orderBy('"totalBookings"', 'DESC')
       .limit(5)
       .getRawMany<{ roomId: number; title: string; totalBookings: string }>();
 
