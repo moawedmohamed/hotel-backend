@@ -15,7 +15,7 @@ export class ReviewService {
 
   public async create(body: CreateReviewDto): Promise<Review> {
     const existing = await this.reviewRepo.findOne({
-      where: { reservationId: 13 },
+      where: { reservationId: body.reservationId },
     });
 
     if (existing) {

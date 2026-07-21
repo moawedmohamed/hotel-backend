@@ -12,12 +12,12 @@ import {
 } from 'typeorm';
 import { Hotel } from '../hotel/hotel.entity';
 import { Reservation } from '../reservations/reservation.entity';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 
 @Entity('rooms')
 @Index(['hotelId', 'roomNumber'], { unique: true })
-export class Room {
-    @PrimaryGeneratedColumn()
-    id!: number;
+export class Room extends AppBaseEntity {
+  
 
     @Column()
     title!: string;
@@ -65,9 +65,4 @@ export class Room {
 
     @OneToMany(() => Reservation, (reservation) => reservation.room)
     reservations!: Reservation[];
-    @CreateDateColumn()
-    createdAt!: Date;
-
-    @UpdateDateColumn()
-    updatedAt!: Date;
 }

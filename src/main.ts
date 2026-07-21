@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import  'newrelic';
 import * as express from 'express';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -22,7 +23,7 @@ async function bootstrap() {
     origin: true,
     credentials: true,
   });
-  app.use('/api/webhook', express.raw({ type: 'application/json' }));
+  // app.use('/api/webhook', express.raw({ type: 'application/json' }));
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Hotel API')

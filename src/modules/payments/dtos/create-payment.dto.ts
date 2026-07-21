@@ -16,7 +16,7 @@ export class CreatePaymentDto {
   @IsPositive()
   reservationId!: number;
 
-  @ApiProperty({ description: 'Payment method.', enum: PaymentMethod, example: PaymentMethod.CREDIT_CARD })
+  @ApiProperty({ description: 'Payment method.', enum: PaymentMethod, example: PaymentMethod.CARD })
   @IsEnum(PaymentMethod)
   @IsNotEmpty()
   paymentMethod!: PaymentMethod;

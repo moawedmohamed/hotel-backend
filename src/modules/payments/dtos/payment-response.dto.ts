@@ -10,7 +10,7 @@ export class PaymentResponseDto {
     @ApiProperty({ description: 'Payment amount.', example: 199.99 })
     amount!: number;
 
-    @ApiProperty({ description: 'Payment method.', enum: PaymentMethod, nullable: true, example: PaymentMethod.CREDIT_CARD })
+    @ApiProperty({ description: 'Payment method.', enum: PaymentMethod, nullable: true, example: PaymentMethod.CARD })
     paymentMethod?: PaymentMethod | null;
 
     @ApiProperty({ description: 'Payment status.', enum: PaymentStatus, example: PaymentStatus.COMPLETED })

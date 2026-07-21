@@ -16,13 +16,13 @@ services:
       - postgres_data_prod:/var/lib/postgresql/data
 
   nestjs:
-    build: 
+    build:
       context: .
       target: production
       dockerfile: Dockerfile
     restart: always
     ports:
-      - '80:5000' # بنفتح بورت 80 (بورت الويب العادي) ونربطه بـ 5000
+      - "80:5000" # بنفتح بورت 80 (بورت الويب العادي) ونربطه بـ 5000
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
@@ -30,7 +30,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
       NODE_ENV: production
-    # شلنا الـ volumes والـ command تماماً
+      NEW_RELIC_APP_NAME: "nestjs-app-prod"
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY}
+      NEW_RELIC_NO_CONFIG_FILE: ${NEW_RELIC_NO_CONFIG_FILE}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: ${NEW_RELIC_DISTRIBUTED_TRACING_ENABLED}
+      NEW_RELIC_LOGGING_ENABLED: ${NEW_RELIC_LOGGING_ENABLED}
+    command: node -r newrelic dist/main.js
     depends_on:
       postgres:
         condition: service_healthy

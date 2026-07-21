@@ -3,6 +3,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { CURRENT_TIMESTAMP } from 'src/utils/constants';
 import { UserEnum } from 'src/utils/enums';
 import { Exclude } from 'class-transformer';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
 
 /**
  * User entity representing a user in the database
@@ -18,9 +19,8 @@ import { Exclude } from 'class-transformer';
  * @property reviews - Reviews written by this user
  */
 @Entity({ name: 'users' })
-export class User {
-    @PrimaryGeneratedColumn()
-    id!: number;
+export class User extends AppBaseEntity {
+   
 
     @Column({ type: 'varchar', length: 150, nullable: true })
     username!: string;
@@ -69,15 +69,5 @@ export class User {
     isAccountVerified!: boolean;
     @Column({ type: "text", nullable: true, default: null })
     profileImage!: string | null;
-    @Column({ type: 'timestamp', default: () => CURRENT_TIMESTAMP as string })
-    createdAt!: Date;
-
-    @Column({
-        type: 'timestamp',
-        default: () => CURRENT_TIMESTAMP as string,
-        onUpdate: CURRENT_TIMESTAMP as string,
-    })
-    updatedAt!: Date;
-
 
 }

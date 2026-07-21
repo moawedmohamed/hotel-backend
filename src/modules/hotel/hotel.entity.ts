@@ -1,12 +1,12 @@
 /* eslint-disable prettier/prettier */
 import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Room } from "../rooms/rooms.entity";
+import { AppBaseEntity } from "src/common/database/app-base.entity";
 
 @Entity('hotels')
-export class Hotel {
+export class Hotel extends AppBaseEntity {
     @Index(['name', 'city', 'address'], { unique: true })
-    @PrimaryGeneratedColumn()
-    id!: number;
+  
 
     @Column()
     name!: string;
@@ -40,12 +40,6 @@ export class Hotel {
 
     @Column('json', { nullable: true })
     images!: string[];
-
-    @CreateDateColumn()
-    createdAt!: Date;
-
-    @UpdateDateColumn()
-    updatedAt!: Date;
     @OneToMany(() => Room, (room) => room.hotel, { cascade: true })
     rooms!: Room[];
 

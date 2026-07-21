@@ -7,7 +7,7 @@ import { STRIPE_CLIENT } from "../stripe/stripe.module";
 import { ConfigService } from "@nestjs/config";
 import Stripe from 'stripe';
 import { CreateCheckoutSessionDto } from "./dtos/CreateCheckoutSessionDto.dto";
-import { PaymentStatus, ReservationStatus } from "src/utils/enums";
+import { PaymentMethod, PaymentStatus, ReservationStatus } from "src/utils/enums";
 import { Reservation } from "src/modules/reservations/reservation.entity";
 
 @Injectable()
@@ -84,6 +84,11 @@ export class PaymentService {
         payment.amount = session.amount_total ?? 0;
         payment.currency = session.currency ?? 'usd';
         payment.paidAt = new Date();
+        payment.notes = session.metadata?.notes ?? null;
+        payment.transactionId = typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : null;
+        payment.paymentMethod = session.payment_method_types?.[0] as Payment["paymentMethod"] ?? PaymentMethod.CARD
         payment.stripePaymentIntentId =
             typeof paymentIntentId === 'string'
                 ? paymentIntentId
