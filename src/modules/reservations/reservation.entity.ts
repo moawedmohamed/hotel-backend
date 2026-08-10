@@ -1,0 +1,65 @@
+/* eslint-disable prettier/prettier */
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
+import { AppBaseEntity } from 'src/common/database/app-base.entity';
+import { User } from '../users/users.entity';
+import { Room } from '../rooms/rooms.entity';
+import { ReservationStatus } from 'src/utils/enums';
+import { Guest } from '../guest/guest.entity';
+
+@Entity({ name: 'reservations' })
+@Index(['checkIn', 'checkOut', 'roomId'])
+@Index(['status'])
+export class Reservation extends AppBaseEntity {
+
+  @Column({ type: 'date' })
+  checkIn!: Date;
+
+  @Column({ type: 'date' })
+  checkOut!: Date;
+
+  @Column({ type: 'int' })
+  numberOfNights!: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  totalPrice!: number;
+
+  @Column({
+    type: 'enum',
+    enum: ReservationStatus,
+    default: ReservationStatus.PENDING,
+  })
+  status!: ReservationStatus;
+
+  @Column({ type: 'text', nullable: true })
+  notes!: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  cancelledAt!: Date | null;
+
+  @ManyToOne(() => User, {
+    nullable: true,
+    onDelete: 'CASCADE'
+  })
+  @JoinColumn({ name: "userId" })
+  user?: User;
+
+  @ManyToOne(() => Room, { onDelete: 'CASCADE' })
+  @JoinColumn()
+  room!: Room;
+
+  @ManyToOne(() => Guest, (guest) => guest.reservations)
+  @JoinColumn({ name: 'guestId' })
+  guest!: Guest;
+
+  @Column()
+  guestId!: number;
+
+  @Column({ name: "roomId" })
+  roomId!: number;
+}
